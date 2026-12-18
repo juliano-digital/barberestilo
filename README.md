@@ -1,58 +1,48 @@
 # Agenda Barbearia
 
-Sistema full stack de agendamento para barbearia, com interface responsiva em português, API Express e persistência local em SQLite.
+Sistema de agendamento responsivo em React e TypeScript. O front-end roda com Node.js/Vite e usa o Supabase pela biblioteca JavaScript para salvar reservas, consultar horários e autenticar o painel. Não há servidor Express, SQLite, Python ou dependências Python.
 
-## Funcionalidades
+## Executar localmente
 
-- Clientes consultam serviços, barbeiros e horários livres e enviam uma reserva.
-- A API valida os dados e impede reservas sobrepostas com transação SQLite.
-- Painel administrativo protegido por senha para consultar a agenda e cancelar reservas.
-- Sessões administrativas guardadas como HMAC no banco e cookie `HttpOnly`, `SameSite=Strict` e `Secure` em produção.
-- Limites de tentativas de login e agendamento, cabeçalhos HTTP de segurança e proteção de origem para ações administrativas.
-- Banco SQLite criado automaticamente em `data/barbearia.sqlite`; catálogo inicial editável em `server/database.js`.
-
-## Requisitos
-
-Node.js 22.12+ e npm. O `package.json` e o `package-lock.json` fixam as versões das dependências.
-
-## Abrir no VS Code
-
-1. Clone o repositório e abra a pasta no VS Code.
-2. No terminal integrado, instale as dependências com `npm install`.
-3. Copie `.env.example` para `.env` (no PowerShell: `Copy-Item .env.example .env`; no macOS/Linux: `cp .env.example .env`).
-4. Edite `.env`: defina uma senha forte em `ADMIN_PASSWORD`, gere uma chave aleatória longa para `SESSION_SECRET` e ajuste `BUSINESS_NAME` e `TIME_ZONE`.
-5. Rode `npm run dev` e abra `http://localhost:5173`.
-
-Para gerar a chave de sessão no terminal:
+Requisitos: Node.js 22.12+ e npm.
 
 ```bash
-openssl rand -hex 32
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-O comando `npm run dev` inicia a API na porta 3001 e o front-end Vite na porta 5173; as chamadas `/api` são encaminhadas automaticamente.
+No Windows PowerShell, copie o arquivo com:
 
-## Testes e produção
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com a URL e a chave pública/anon do projeto Supabase. `VITE_BUSINESS_NAME` é opcional. Não use a chave `service_role` no navegador.
+
+## Configurar o Supabase
+
+1. Crie ou escolha um projeto Supabase.
+2. No SQL Editor, execute `supabase/migrations/202612180001_agenda.sql` uma vez. Ela cria o catálogo, agenda, regras de acesso e funções de disponibilidade/reserva; a restrição do banco impede dois agendamentos simultâneos para o mesmo profissional e horário.
+3. Em **Authentication > Users**, crie e confirme o usuário que administrará a barbearia.
+4. Abra `supabase/bootstrap_admin.sql`, substitua `seu-email@exemplo.com` pelo e-mail desse usuário e execute o script no SQL Editor. Novos cadastros públicos não são oferecidos.
+5. Inicie o aplicativo com `npm run dev` e entre na **Área do barbeiro** com esse e-mail e senha.
+
+O banco remoto aplica RLS: visitantes podem ler apenas o catálogo ativo, criar uma reserva pela função validada e consultar disponibilidade. A agenda de clientes só pode ser lida e alterada por uma conta autorizada em `agenda_admins`.
+
+## Testes e publicação
 
 ```bash
 npm test
 npm run build
-npm start
+npm run preview
 ```
 
-`npm start` serve a versão compilada em produção. Configure `ADMIN_PASSWORD`, `SESSION_SECRET`, `BUSINESS_NAME`, `TIME_ZONE` e, se necessário, `DATABASE_PATH` no ambiente. Use HTTPS em produção; o cookie administrativo exige conexão segura.
+O resultado de produção fica em `dist/` e pode ser publicado em um host estático como Cloudflare Pages, Netlify ou Vercel. Configure as mesmas variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e, se desejar, `VITE_BUSINESS_NAME` nas variáveis de ambiente do host antes de executar o build.
 
-## Ajustes rápidos
+## Ajustes
 
-- Catálogo e equipe inicial: `server/database.js`.
-- Horário de atendimento e intervalo dos slots: `server/app.js`.
-- Nome da barbearia: variável `BUSINESS_NAME`.
-- Fuso horário: variável `TIME_ZONE` (padrão `America/Sao_Paulo`).
-- Banco persistente: variável `DATABASE_PATH` (padrão `data/barbearia.sqlite`).
-
-## Estrutura
-
-```text
-src/                 interface React + TypeScript
-server/              API Express, regras de agenda e SQLite
-tests/               testes de integração da API
-```
+- Serviços e valores iniciais: tabela `agenda_services` na migração SQL.
+- Profissionais iniciais: tabela `agenda_barbers` na migração SQL.
+- Expediente, intervalo e regras de data: funções SQL da migração. O padrão é segunda a sábado, das 9h às 19h, com intervalos de 30 minutos e agenda aberta por 60 dias.
+- Fuso horário: `America/Sao_Paulo` nas funções de reserva e disponibilidade.

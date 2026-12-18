@@ -12,6 +12,18 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react';
+import {
+  cancelAdminBooking,
+  createBooking,
+  hasAdminSession,
+  listAdminBookings,
+  loadAvailability,
+  loadCatalog,
+  signInAdmin,
+  signOutAdmin,
+} from './lib/agenda';
+import { dateInZone } from './lib/agenda-utils.ts';
+import { isSupabaseConfigured } from './lib/supabase';
 
 type Service = {
   id: string;
@@ -52,14 +64,8 @@ type AdminBooking = {
   barber: string;
 };
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Não foi possível concluir. Tente novamente.');
-  return data as T;
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 function money(cents: number) {
@@ -98,34 +104,32 @@ export default function App() {
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
 
   useEffect(() => {
-    api<Catalog>('/api/catalog')
+    loadCatalog()
       .then((data) => {
         setCatalog(data);
         setDate(data.business.today);
         setServiceId(data.services.find((service) => service.id === 'corte')?.id || data.services[0]?.id || '');
         setBarberId(data.barbers[0]?.id || '');
       })
-      .catch((error: Error) => setCatalogError(error.message));
+      .catch((error: unknown) => setCatalogError(errorMessage(error, 'Não foi possível carregar a agenda.')));
   }, []);
 
   useEffect(() => {
     if (!serviceId || !barberId || !date || screen !== 'booking' || confirmation) return;
-    const controller = new AbortController();
+    let active = true;
     setLoadingSlots(true);
     setAvailabilityError('');
     setSelectedTime('');
-    api<{ slots: Slot[] }>(`/api/availability?date=${encodeURIComponent(date)}&serviceId=${encodeURIComponent(serviceId)}&barberId=${encodeURIComponent(barberId)}`, { signal: controller.signal })
-      .then((result) => setSlots(result.slots))
-      .catch((error: Error) => {
-        if (error.name !== 'AbortError') {
+    loadAvailability(date, serviceId, barberId)
+      .then((result) => { if (active) setSlots(result); })
+      .catch((error: unknown) => {
+        if (active) {
           setSlots([]);
-          setAvailabilityError(error.message);
+          setAvailabilityError(errorMessage(error, 'Não foi possível consultar os horários.'));
         }
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingSlots(false);
-      });
-    return () => controller.abort();
+      .finally(() => { if (active) setLoadingSlots(false); });
+    return () => { active = false; };
   }, [serviceId, barberId, date, screen, confirmation, availabilityRequest]);
 
   const selectedService = useMemo(() => catalog?.services.find((item) => item.id === serviceId), [catalog, serviceId]);
@@ -140,14 +144,12 @@ export default function App() {
     }
     setSubmitting(true);
     try {
-      const result = await api<{ booking: BookingConfirmation }>('/api/bookings', {
-        method: 'POST',
-        body: JSON.stringify({ customerName, customerPhone, serviceId, barberId, date, time: selectedTime, notes }),
-      });
-      setConfirmation(result.booking);
+      const result = await createBooking({ customerName, customerPhone, serviceId, barberId, date, time: selectedTime, notes });
+      setConfirmation(result as BookingConfirmation);
     } catch (error) {
-      setFormError((error as Error).message);
-      if ((error as Error).message.includes('reservado')) {
+      const message = errorMessage(error, 'Não foi possível concluir o agendamento.');
+      setFormError(message);
+      if (/reservad|horário|horario/i.test(message)) {
         setSelectedTime('');
         setAvailabilityRequest((current) => current + 1);
       }
@@ -282,38 +284,62 @@ export default function App() {
 function AdminPanel({ businessName, today, onBack }: { businessName: string; today: string; onBack: () => void }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(today || dateInZone(new Date()));
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [loading, setLoading] = useState(false);
   const [cancelling, setCancelling] = useState('');
 
   useEffect(() => {
-    api<{ authenticated: boolean }>('/api/admin/session')
-      .then(() => setAuthenticated(true))
-      .catch(() => setAuthenticated(false))
-      .finally(() => setCheckingSession(false));
+    if (today) setDate(today);
+  }, [today]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isSupabaseConfigured) {
+      setError('Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env.local.');
+      setCheckingSession(false);
+      return () => { active = false; };
+    }
+    hasAdminSession()
+      .then((allowed) => { if (active) setAuthenticated(allowed); })
+      .catch((reason: unknown) => {
+        if (active) {
+          setAuthenticated(false);
+          setError(errorMessage(reason, 'Não foi possível verificar o acesso administrativo.'));
+        }
+      })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
     if (!authenticated || !date) return;
+    let active = true;
     setLoading(true);
-    api<{ bookings: AdminBooking[] }>(`/api/admin/bookings?date=${encodeURIComponent(date)}`)
-      .then((data) => { setBookings(data.bookings); setError(''); })
-      .catch((requestError: Error) => { setError(requestError.message); setBookings([]); })
-      .finally(() => setLoading(false));
+    listAdminBookings(date)
+      .then((data) => { if (active) { setBookings(data); setError(''); } })
+      .catch((requestError: unknown) => {
+        if (active) {
+          setError(errorMessage(requestError, 'Não foi possível carregar a agenda.'));
+          setBookings([]);
+        }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [authenticated, date]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     try {
-      await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
+      await signInAdmin(email, password);
       setAuthenticated(true);
       setPassword('');
-    } catch (requestError) {
-      setError((requestError as Error).message);
+    } catch (reason) {
+      setError(errorMessage(reason, 'E-mail ou senha inválidos.'));
     }
   }
 
@@ -321,17 +347,23 @@ function AdminPanel({ businessName, today, onBack }: { businessName: string; tod
     if (!window.confirm(`Cancelar o horário de ${booking.customerName} às ${booking.time}?`)) return;
     setCancelling(booking.id);
     try {
-      await api(`/api/admin/bookings/${booking.id}/cancel`, { method: 'POST' });
+      await cancelAdminBooking(booking.id);
       setBookings((current) => current.map((item) => item.id === booking.id ? { ...item, status: 'cancelled' } : item));
     } catch (requestError) {
-      setError((requestError as Error).message);
+      setError(errorMessage(requestError, 'Não foi possível cancelar esse agendamento.'));
     } finally {
       setCancelling('');
     }
   }
 
   async function signOut() {
-    try { await api('/api/admin/logout', { method: 'POST' }); } finally { setAuthenticated(false); }
+    try {
+      await signOutAdmin();
+    } catch (requestError) {
+      setError(errorMessage(requestError, 'Não foi possível encerrar a sessão.'));
+    } finally {
+      setAuthenticated(false);
+    }
   }
 
   return (
@@ -357,8 +389,8 @@ function AdminPanel({ businessName, today, onBack }: { businessName: string; tod
           </section>
         ) : (
           <section className="admin-card login-card">
-            <div className="login-symbol"><UserRound size={24} /></div><span className="eyebrow">ACESSO RESTRITO</span><h1>Área do barbeiro</h1><p>Entre com a senha administrativa para abrir a agenda.</p>
-            <form className="login-form" onSubmit={signIn}><label className="field"><span>Senha</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{error && <div className="alert alert-error" role="alert">{error}</div>}<button className="button button-primary" type="submit">Entrar na agenda <ChevronRight size={18} /></button></form>
+            <div className="login-symbol"><UserRound size={24} /></div><span className="eyebrow">ACESSO RESTRITO</span><h1>Área do barbeiro</h1><p>Entre com o e-mail e senha administrativos para abrir a agenda.</p>
+            <form className="login-form" onSubmit={signIn}><label className="field"><span>E-mail</span><input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label className="field"><span>Senha</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{error && <div className="alert alert-error" role="alert">{error}</div>}<button className="button button-primary" type="submit">Entrar na agenda <ChevronRight size={18} /></button></form>
             <button type="button" className="login-back" onClick={onBack}><ArrowLeft size={15} /> Voltar para reservas</button>
           </section>
         )}
