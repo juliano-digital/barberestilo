@@ -83,20 +83,6 @@ create index agenda_blocked_times_by_period
 create index agenda_blocked_times_by_barber
   on public.agenda_blocked_times (barber_id, starts_at, ends_at);
 
--- Desativa somente os itens de demonstração ainda idênticos aos valores inseridos pela
--- migration inicial. Registros e vínculos históricos são preservados.
-update public.agenda_services
-set active = false
-where (id = 'corte' and name = 'Corte' and description = 'Corte na tesoura ou máquina')
-   or (id = 'barba' and name = 'Barba' and description = 'Desenho, toalha quente e acabamento')
-   or (id = 'combo' and name = 'Corte + barba' and description = 'O cuidado completo, sem pressa');
-
-update public.agenda_barbers
-set active = false
-where (id = 'andre' and name = 'André' and title = 'Barbeiro sênior' and initials = 'A')
-   or (id = 'rafael' and name = 'Rafael' and title = 'Especialista em degradê' and initials = 'R')
-   or (id = 'caio' and name = 'Caio' and title = 'Corte clássico e barba' and initials = 'C');
-
 alter table public.agenda_settings enable row level security;
 alter table public.agenda_business_hours enable row level security;
 alter table public.agenda_barber_hours enable row level security;

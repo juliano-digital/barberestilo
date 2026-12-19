@@ -34,18 +34,17 @@ VITE_BUSINESS_INSTAGRAM=
 
 As variáveis `VITE_*` entram no bundle público. Use somente a URL do seu projeto Barberestilo e a chave `anon`/`public`; nunca use `service_role`. Para gerar o link de WhatsApp, configure o número no formato internacional completo, por exemplo `+55` seguido do DDD e do número; um telefone configurado sem esse formato pode gerar apenas um link de ligação. A marca e os contatos também podem vir do RPC público depois que as migrations forem aplicadas. Sem dados de contato configurados, o site não cria links de WhatsApp, endereço ou perfil social.
 
-## Backend dedicado e migrations
+## Supabase selecionado e migrations
 
-As migrations deste repositório estão preparadas localmente e **não foram aplicadas a nenhum banco remoto**. Para configurar um backend próprio:
+O projeto Supabase Barberestilo selecionado tem a referência `qwygczhydygwjfcgihzn`. As migrations deste repositório estão preparadas localmente e **ainda não foram aplicadas ao banco remoto**. O arquivo `.env` local guarda a URL e a chave pública do projeto e é ignorado pelo Git; não compartilhe essa chave em commits ou capturas.
 
-1. Crie/seleciona um projeto Supabase dedicado à Barberestilo. Não reutilize o projeto de outra marca.
-2. Faça backup se o banco já tiver dados e revise, em sequência, os arquivos em `supabase/migrations/`.
-3. Aplique primeiro `202612180001_agenda.sql` e depois `202612190001_business_configuration_and_schedules.sql`, usando o Supabase CLI no projeto correto ou o SQL Editor após aprovação do proprietário.
-4. A migration mais recente cria `agenda_settings`, expediente semanal, horários por profissional, bloqueios e as funções públicas seguras de consulta e reserva. O singleton contém somente nome `Barberestilo` e fuso inicial `America/Sao_Paulo`; não há endereço, telefone nem expediente pré-preenchidos.
-5. A migration desativa os itens de serviço/profissionais que ainda correspondam exatamente às linhas de demonstração da migration inicial, preservando registros e vínculos históricos. Cadastre os serviços, preços, durações e profissionais reais antes de abrir a agenda.
-6. Preencha `agenda_business_hours` com os dias e minutos de expediente confirmados. Minutos são contados desde 00:00. Um registro opcional em `agenda_barber_hours` substitui/limita o horário do profissional naquele dia; sem registro, ele herda o horário geral. `agenda_blocked_times` representa bloqueios por profissional ou gerais. Sem expediente cadastrado, nenhuma reserva fica disponível.
-7. Em Supabase Auth, crie e confirme a conta administrativa; depois substitua o placeholder de e-mail em `supabase/bootstrap_admin.sql` e execute-o no projeto dedicado.
-8. Configure `.env.local`, reinicie `npm run dev` e valide consultas, reservas e a área `/admin`.
+1. Revise em sequência os arquivos em `supabase/migrations/`; eles criam o schema e as funções, mas não inserem serviços, preços ou profissionais fictícios.
+2. Depois da revisão e aprovação do proprietário, aplique `202612180001_agenda.sql` e então `202612190001_business_configuration_and_schedules.sql` ao projeto escolhido, pelo Supabase CLI ou SQL Editor.
+3. A migration mais recente cria `agenda_settings`, expediente semanal, horários por profissional, bloqueios e as funções públicas seguras de consulta e reserva. O singleton contém somente nome `Barberestilo` e fuso inicial `America/Sao_Paulo`; não há endereço, telefone nem expediente pré-preenchidos.
+4. Cadastre serviços, preços, durações e profissionais reais antes de abrir a agenda.
+5. Preencha `agenda_business_hours` com os dias e minutos de expediente confirmados. Minutos são contados desde 00:00. Um registro opcional em `agenda_barber_hours` substitui/limita o horário do profissional naquele dia; sem registro, ele herda o horário geral. `agenda_blocked_times` representa bloqueios por profissional ou gerais. Sem expediente cadastrado, nenhuma reserva fica disponível.
+6. Em Supabase Auth, crie e confirme a conta administrativa; depois substitua o placeholder de e-mail em `supabase/bootstrap_admin.sql` e execute-o no projeto escolhido.
+7. Configure as variáveis em `.env.local`, reinicie `npm run dev` e valide consultas, reservas e a área `/admin`.
 
 A função de criação revalida serviço, profissional, janela de reservas, expediente, antecedência, duração e bloqueios no banco. A constraint de exclusão PostgreSQL em `agenda_bookings` impede horários sobrepostos simultâneos; conflitos retornam erro e a interface atualiza a disponibilidade. O banco conserva snapshots do serviço/preço no registro da reserva.
 
@@ -68,7 +67,7 @@ Páginas são rotas do React Router com carregamento preguiçoso. O layout é re
 
 **Implementado no código:** site multipágina e identidade Barberestilo inspirada nas referências; catálogo público alimentado por registros ativos; reserva de visitante; consulta de disponibilidade; criação transacional e prevenção de conflito no PostgreSQL; login administrativo; lista e cancelamento de reservas; validação com Zod; cache/invalidação com TanStack Query; documentação de configuração e migrations.
 
-**Aguardando backend/configuração do proprietário:** credenciais e criação/aprovação do projeto Supabase Barberestilo; aplicação das migrations; dados comerciais reais e expediente; criação e concessão do primeiro usuário administrativo; revisão jurídica das políticas.
+**Aguardando configuração do proprietário:** revisão e aplicação das migrations no projeto Supabase escolhido; dados comerciais reais e expediente; criação e concessão do primeiro usuário administrativo; revisão jurídica das políticas.
 
 **Ainda planejado:** painel CRUD visual para serviços, profissionais e configurações; CMS completo, armazenamento e gerenciamento de fotos no Supabase Storage; cadastro/login e área do cliente; cancelamento/reagendamento pelo cliente; formulário de contato com backend antiabuso; auditoria de mudanças, métricas administrativas e avaliações; analytics/consentimento e notificações. Enquanto não existirem esses fluxos, não são apresentados como ativos.
 
@@ -91,4 +90,4 @@ SITE_URL=https://seu-dominio-oficial.example npm run seo:sitemap
 
 O arquivo `robots.txt` permite rastreamento. A hospedagem de produção deve redirecionar rotas não encontradas ao `index.html` (fallback SPA), definir as variáveis públicas do Supabase e usar o domínio real no sitemap. Nenhum site foi publicado.
 
-O TypeScript estrito e a suíte Vitest cobrem a compilação, funções de data/fuso e schemas de reserva/login. Não existe script de lint dedicado. A migration não foi executada contra PostgreSQL real nesta sessão; revise e valide no projeto dedicado antes de aplicá-la. O SQL não substitui auditoria de RLS nem revisão jurídica.
+O TypeScript estrito e a suíte Vitest cobrem a compilação, funções de data/fuso e schemas de reserva/login. Não existe script de lint dedicado. As migrations ainda não foram executadas contra PostgreSQL real; o coordenador aplicará o SQL no projeto escolhido após revisão. O SQL não substitui auditoria de RLS nem revisão jurídica.

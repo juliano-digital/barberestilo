@@ -17,25 +17,6 @@ create table public.agenda_barbers (
   active boolean not null default true
 );
 
-insert into public.agenda_services (id, name, description, duration_minutes, price_cents) values
-  ('corte', 'Corte', 'Corte na tesoura ou máquina', 45, 6500),
-  ('barba', 'Barba', 'Desenho, toalha quente e acabamento', 30, 4500),
-  ('combo', 'Corte + barba', 'O cuidado completo, sem pressa', 75, 9900)
-on conflict (id) do update set
-  name = excluded.name,
-  description = excluded.description,
-  duration_minutes = excluded.duration_minutes,
-  price_cents = excluded.price_cents;
-
-insert into public.agenda_barbers (id, name, title, initials) values
-  ('andre', 'André', 'Barbeiro sênior', 'A'),
-  ('rafael', 'Rafael', 'Especialista em degradê', 'R'),
-  ('caio', 'Caio', 'Corte clássico e barba', 'C')
-on conflict (id) do update set
-  name = excluded.name,
-  title = excluded.title,
-  initials = excluded.initials;
-
 create table public.agenda_admins (
   user_id uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
