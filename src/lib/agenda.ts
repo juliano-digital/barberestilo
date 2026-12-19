@@ -1,7 +1,7 @@
 import { addDays, dateInZone, mapAvailabilityRows } from './agenda-utils.ts';
 import { requireSupabase } from './supabase';
 
-const businessName = import.meta.env.VITE_BUSINESS_NAME?.trim() || 'Barbearia';
+const businessName = import.meta.env.VITE_BUSINESS_NAME?.trim() || 'Barberestilo';
 
 type BookingInput = {
   customerName: string;
@@ -38,9 +38,30 @@ type AdminBookingRow = {
   price_cents: number;
 };
 
+export type PublicSettings = {
+  businessName: string;
+  timeZone: string;
+  bookingHorizonDays: number;
+  minimumAdvanceMinutes: number;
+  bookingIntervalMinutes: number;
+  bufferMinutes: number;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  instagram: string | null;
+  cancellationPolicy: string | null;
+  openingHours: Record<string, { closed?: boolean; open?: string; close?: string }>;
+};
+
+export async function loadPublicSettings(): Promise<PublicSettings> {
+  const { data, error } = await requireSupabase().rpc('agenda_public_settings');
+  if (error) throw error;
+  return data as PublicSettings;
+}
+
 export async function loadCatalog() {
   const client = requireSupabase();
-  const [servicesResult, barbersResult] = await Promise.all([
+  const [servicesResult, barbersResult, settingsResult] = await Promise.all([
     client.from('agenda_services')
       .select('id, name, description, duration_minutes, price_cents')
       .eq('active', true)
@@ -49,18 +70,21 @@ export async function loadCatalog() {
       .select('id, name, title, initials')
       .eq('active', true)
       .order('name'),
+    client.rpc('agenda_public_settings'),
   ]);
 
   if (servicesResult.error) throw servicesResult.error;
   if (barbersResult.error) throw barbersResult.error;
+  if (settingsResult.error) throw settingsResult.error;
+  const settings = settingsResult.data as PublicSettings | null;
+  if (!settings) throw new Error('Configure os dados da agenda antes de abrir reservas.');
 
-  const today = dateInZone(new Date());
+  const today = dateInZone(new Date(), settings.timeZone);
   return {
     business: {
-      name: businessName,
+      name: settings.businessName || businessName,
       today,
-      maxDate: addDays(today, 60),
-      openingHours: 'Segunda a sábado, das 9h às 19h',
+      maxDate: addDays(today, settings.bookingHorizonDays),
     },
     services: (servicesResult.data || []).map((service) => ({
       id: service.id,
@@ -125,6 +149,8 @@ export async function listAdminBookings(date: string) {
     date: booking.booking_date,
     time: minuteToTime(booking.start_minute),
     endTime: minuteToTime(booking.end_minute),
+    startMinute: booking.start_minute,
+    endMinute: booking.end_minute,
     status: booking.status,
     notes: booking.notes,
     service: booking.service_name,
