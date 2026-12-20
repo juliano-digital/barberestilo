@@ -611,3 +611,83 @@ img { max-width: 100%; display: block; }
 }
 
 .admin-field-hint { margin: 0 0 15px; padding: 10px 12px; border-left: 2px solid var(--gold); background: rgba(255,201,40,.06); color: #bdb7aa; font-size: 9px; line-height: 1.6; }
+
+
+/* Contraste: texto claro em superfícies escuras do site e da administração. */
+.site-header .brand-wordmark small,
+.site-header .nav-link:not(.active):not(:hover),
+.hero-description,
+.hero-proof,
+.page-hero > p:not(.eyebrow),
+.service-preview-copy > div:first-child span,
+.service-preview-copy p,
+.catalog-message,
+.team-strip-right p,
+.footer-brand-block p,
+.footer-column a,
+.footer-column p,
+.footer-muted,
+.footer-bottom,
+.footer-bottom a,
+.booking-page-intro > div > p:last-child,
+.booking-progress,
+.booking-progress small,
+.booking-side-note,
+.route-loading,
+.admin-config-message p,
+.admin-login-card > p:not(.eyebrow),
+.admin-agenda-heading > div > p:last-child,
+.admin-booking-time small,
+.admin-booking-details p,
+.admin-booking-details > small,
+.admin-empty,
+.admin-tabs button,
+.admin-panel-intro p:not(.eyebrow),
+.admin-section-group h3,
+.admin-section-group button i,
+.admin-content-form-heading small,
+.admin-edit-form small,
+.admin-publish-toggle,
+.admin-form-actions > span,
+.admin-record-card p,
+.admin-record-card small,
+.admin-settings-section > p,
+.admin-hours-row > strong,
+.admin-hours-row > label:not(.admin-time-field),
+.admin-time-field,
+.admin-field-hint {
+  color: #fff;
+}
+
+.admin-time-field input {
+  color: #fff;
+}
+.admin-time-field input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+.admin-time-field input:disabled {
+  opacity: 1;
+}
+
+.admin-form-grid .field-new,
+.admin-edit-form .field-new,
+.admin-content-form .field-new,
+.admin-settings-form .field-new {
+  color: #fff;
+}
+.admin-form-grid .field-new input::placeholder,
+.admin-edit-form .field-new input::placeholder,
+.admin-content-form .field-new input::placeholder,
+.admin-settings-form .field-new input::placeholder,
+.admin-settings-form .field-new textarea::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+.admin-panel .booking-state {
+  color: #fff;
+}
+.admin-settings-form .booking-feedback:not(.error) {
+  border-color: rgba(255, 255, 255, .35);
+  color: #fff;
+}
