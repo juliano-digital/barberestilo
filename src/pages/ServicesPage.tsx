@@ -2,18 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Clock3, Scissors } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta';
+import SiteAction, { safeSiteAsset } from '../components/SiteAction';
 import { loadCatalog } from '../lib/agenda';
-
+import { isSiteSectionVisible, sectionContent, useSiteSections } from '../lib/site-content';
 const money = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
-
 export default function ServicesPage() {
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: loadCatalog });
+  const site = useSiteSections();
+  const hero = sectionContent(site.data, 'services.hero');
+  const list = sectionContent(site.data, 'services.list');
   const services = catalog.data?.services ?? [];
+  const heroImage = safeSiteAsset(hero.image_url, '/images/barber-cut.jpg');
   return <>
-    <PageMeta title="Serviços" description="Veja os serviços ativos e suas durações e preços cadastrados no catálogo da Barberestilo." />
-    <section className="page-hero page-hero-services"><p className="eyebrow"><span /> NOSSO CATÁLOGO</p><h1>O cuidado certo<br /><em>para o seu estilo.</em></h1><p>Serviços, valores e tempos exibidos são lidos do catálogo conectado à agenda.</p><Link className="button button-gold" to="/agendar">Escolher horário <ArrowRight size={17} /></Link></section>
-    <section className="content-section section-wrap"><div className="content-title-row"><div><p className="eyebrow dark-eyebrow">SERVIÇOS DISPONÍVEIS</p><h2>Escolha o seu.</h2></div><Scissors className="section-ornament" size={40} strokeWidth={1.2} /></div>
-      {catalog.isPending ? <div className="catalog-message" role="status">Carregando catálogo…</div> : catalog.isError ? <div className="empty-catalog"><h3>Catálogo indisponível</h3><p>Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` para buscar serviços reais do Supabase.</p></div> : services.length ? <div className="service-list">{services.map((service, index) => <article className="service-row" key={service.id}><span className="service-row-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{service.name}</h3><p>{service.description}</p></div><span className="service-row-duration"><Clock3 size={15} /> {service.durationMinutes} min</span><strong>{money(service.priceCents)}</strong><Link className="service-row-cta" to={`/agendar?servico=${encodeURIComponent(service.id)}`} aria-label={`Agendar ${service.name}`}><ArrowRight size={18} /></Link></article>)}</div> : <div className="empty-catalog"><h3>Nenhum serviço publicado</h3><p>O responsável ainda precisa cadastrar e ativar os serviços reais da Barberestilo. Preços e durações não são estimados.</p><Link className="text-link" to="/contato">Falar com a barbearia <ArrowRight size={15} /></Link></div>}
-    </section>
+    <PageMeta title={hero.meta_title || 'Serviços'} description={hero.meta_description || 'Veja os serviços ativos e suas durações e preços cadastrados no catálogo da Barberestilo.'} />
+    {isSiteSectionVisible(site.data, 'services.hero') && <section className="page-hero page-hero-services" style={{ backgroundImage: `linear-gradient(107deg, #151411 35%, rgba(20,19,16,.84)), url("${heroImage}")` }}><p className="eyebrow"><span /> {hero.eyebrow}</p><h1>{hero.title}<br /><em>{hero.highlight}</em></h1><p>{hero.subtitle}</p>{hero.cta_label && <SiteAction className="button button-gold" to={hero.cta_url} fallback="/agendar">{hero.cta_label} <ArrowRight size={17} /></SiteAction>}</section>}
+    {isSiteSectionVisible(site.data, 'services.list') && <section className="content-section section-wrap"><div className="content-title-row"><div><p className="eyebrow dark-eyebrow">{list.eyebrow}</p><h2>{list.title}<em>{list.highlight ? ` ${list.highlight}` : ''}</em></h2></div><Scissors className="section-ornament" size={40} strokeWidth={1.2} /></div>
+      {catalog.isPending ? <div className="catalog-message" role="status">Carregando catálogo…</div> : catalog.isError ? <div className="empty-catalog"><h3>Catálogo indisponível</h3><p>Configure as variáveis públicas do Supabase para buscar serviços reais do estabelecimento.</p></div> : services.length ? <div className="service-list">{services.map((service, index) => <article className="service-row" key={service.id}>{service.imageUrl && <img className="service-row-image" src={safeSiteAsset(service.imageUrl, '')} alt={`Imagem do serviço ${service.name}`} loading="lazy" />}<span className="service-row-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{service.name}</h3><p>{service.description}</p>{service.category && <small className="service-category">{service.category}</small>}</div><span className="service-row-duration"><Clock3 size={15} /> {service.durationMinutes} min</span><strong>{money(service.priceCents)}</strong><Link className="service-row-cta" to={`/agendar?servico=${encodeURIComponent(service.id)}`} aria-label={`Agendar ${service.name}`}><ArrowRight size={18} /></Link></article>)}</div> : <div className="empty-catalog"><h3>Nenhum serviço publicado</h3><p>O responsável ainda precisa cadastrar e ativar os serviços reais. Preços e durações não são estimados.</p><Link className="text-link" to="/contato">Falar com a barbearia <ArrowRight size={15} /></Link></div>}
+    </section>}
   </>;
 }

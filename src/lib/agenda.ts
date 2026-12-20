@@ -50,6 +50,8 @@ export type PublicSettings = {
   city: string | null;
   instagram: string | null;
   cancellationPolicy: string | null;
+  logoUrl: string | null;
+  brandTagline: string;
   openingHours: Record<string, { closed?: boolean; open?: string; close?: string }>;
 };
 
@@ -63,12 +65,14 @@ export async function loadCatalog() {
   const client = requireSupabase();
   const [servicesResult, barbersResult, settingsResult] = await Promise.all([
     client.from('agenda_services')
-      .select('id, name, description, duration_minutes, price_cents')
+      .select('id, name, description, duration_minutes, price_cents, category, benefits, image_url, sort_order')
       .eq('active', true)
+      .order('sort_order')
       .order('price_cents'),
     client.from('agenda_barbers')
-      .select('id, name, title, initials')
+      .select('id, name, title, initials, bio, specialties, experience_label, photo_url, sort_order')
       .eq('active', true)
+      .order('sort_order')
       .order('name'),
     client.rpc('agenda_public_settings'),
   ]);
@@ -92,8 +96,17 @@ export async function loadCatalog() {
       description: service.description,
       durationMinutes: service.duration_minutes,
       priceCents: service.price_cents,
+      category: service.category,
+      benefits: service.benefits || [],
+      imageUrl: service.image_url,
     })),
-    barbers: barbersResult.data || [],
+    barbers: (barbersResult.data || []).map((barber) => ({
+      ...barber,
+      bio: barber.bio || '',
+      specialties: barber.specialties || [],
+      experienceLabel: barber.experience_label || '',
+      photoUrl: barber.photo_url,
+    })),
   };
 }
 

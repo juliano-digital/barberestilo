@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Check, Scissors, ShieldCheck, UserRound } from 'lucide-react';
 import PageMeta from '../components/PageMeta';
 import { createBooking, loadAvailability, loadCatalog } from '../lib/agenda';
+import { sectionContent, useSiteSections } from '../lib/site-content';
 import { bookingCustomerSchema, type BookingCustomerValues } from '../lib/validation';
 
 function money(cents: number) {
@@ -25,6 +26,8 @@ export default function BookingPage() {
   const [selectedTime, setSelectedTime] = useState('');
   const [formError, setFormError] = useState('');
   const [confirmation, setConfirmation] = useState<Awaited<ReturnType<typeof createBooking>> | null>(null);
+  const site = useSiteSections();
+  const intro = sectionContent(site.data, 'booking.hero');
   const catalogQuery = useQuery({ queryKey: ['catalog'], queryFn: loadCatalog });
   const catalog = catalogQuery.data;
   const selectedService = catalog?.services.find((service) => service.id === serviceId);
@@ -89,8 +92,8 @@ export default function BookingPage() {
   }
 
   return <>
-    <PageMeta title="Agendar horário" description="Escolha serviço, profissional, data e horário para enviar uma reserva à Barberestilo." />
-    <section className="booking-page-intro"><div><p className="eyebrow"><span /> AGENDA BARBERESTILO</p><h1>Seu próximo<br /><em>bom momento.</em></h1><p>Selecione os detalhes e confirme sua reserva online.</p></div><span className="booking-intro-symbol"><Scissors size={46} strokeWidth={1.1} /></span></section>
+    <PageMeta title={intro.meta_title || 'Agendar horário'} description={intro.meta_description || 'Escolha serviço, profissional, data e horário para enviar uma reserva à Barberestilo.'} />
+    <section className="booking-page-intro"><div><p className="eyebrow"><span /> {intro.eyebrow}</p><h1>{intro.title}<br /><em>{intro.highlight}</em></h1><p>{intro.subtitle}</p></div><span className="booking-intro-symbol"><Scissors size={46} strokeWidth={1.1} /></span></section>
     <section className="booking-page-wrap section-wrap">
       <div className="booking-progress"><span className={confirmation ? 'complete' : 'current'}>{confirmation ? <Check size={14} /> : '01'}</span><b /> <span className={confirmation ? 'current' : ''}>{confirmation ? '02' : 'RESERVA'}</span><small>{confirmation ? 'CONFIRMADA' : 'ESCOLHA E ENVIE'}</small></div>
       <div className="booking-card">
