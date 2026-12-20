@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Check, Scissors, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, Scissors, ShieldCheck } from 'lucide-react';
 import PageMeta from '../components/PageMeta';
 import { createBooking, loadAvailability, loadCatalog } from '../lib/agenda';
 import { sectionContent, useSiteSections } from '../lib/site-content';
@@ -95,7 +95,7 @@ export default function BookingPage() {
     <PageMeta title={intro.meta_title || 'Agendar horário'} description={intro.meta_description || 'Escolha serviço, profissional, data e horário para enviar uma reserva à Barberestilo.'} />
     <section className="booking-page-intro"><div><p className="eyebrow"><span /> {intro.eyebrow}</p><h1>{intro.title}<br /><em>{intro.highlight}</em></h1><p>{intro.subtitle}</p></div><span className="booking-intro-symbol"><Scissors size={46} strokeWidth={1.1} /></span></section>
     <section className="booking-page-wrap section-wrap">
-      <div className="booking-progress"><span className={confirmation ? 'complete' : 'current'}>{confirmation ? <Check size={14} /> : '01'}</span><b /> <span className={confirmation ? 'current' : ''}>{confirmation ? '02' : 'RESERVA'}</span><small>{confirmation ? 'CONFIRMADA' : 'ESCOLHA E ENVIE'}</small></div>
+      <div className="booking-progress"><span className={confirmation ? 'complete' : 'current'}>{confirmation ? <Check size={14} /> : '01'}</span><b /> <span className={confirmation ? 'current' : ''}>{confirmation ? '02' : 'RESERVA'}</span>{confirmation && <small>CONFIRMADA</small>}</div>
       <div className="booking-card">
         {catalogQuery.isPending ? <div className="booking-state" role="status"><span className="spinner" /> Carregando o catálogo…</div> : catalogQuery.isError ? <div className="empty-catalog"><h2>Agenda ainda não conectada</h2><p>Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` para carregar o catálogo real. Nenhuma reserva será simulada.</p></div> : !catalog?.services.length || !catalog?.barbers.length ? <div className="empty-catalog"><h2>Agenda em configuração</h2><p>Antes de abrir reservas, cadastre e ative os serviços e profissionais reais no Supabase. Não mostramos preços, nomes ou horários fictícios.</p></div> : confirmation ? (
           <div className="booking-confirmation" role="status" aria-live="polite">
@@ -116,7 +116,6 @@ export default function BookingPage() {
           </form>
         )}
       </div>
-      <aside className="booking-side-note"><span><UserRound size={19} /></span><p>Você pode reservar sem criar uma conta. Sua solicitação só é confirmada depois que o banco registrar a operação.</p></aside>
     </section>
   </>;
 }

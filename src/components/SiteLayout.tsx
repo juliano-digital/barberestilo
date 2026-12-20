@@ -50,7 +50,7 @@ export default function SiteLayout() {
         <div className="footer-column"><h2>Agendamento</h2><Link to="/agendar">Reservar horário</Link><Link to="/admin">Área administrativa</Link>{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Falar pelo WhatsApp</a> : telephone ? <a href={telephone}>Ligar para a Barberestilo</a> : <span className="footer-muted">Telefone a configurar</span>}</div>
         <div className="footer-column footer-contact"><h2>Encontre a gente</h2>{address ? <p>{address}{city ? `, ${city}` : ''}</p> : <p>Endereço ainda não informado.</p>}{instagram ? <a href={instagram} target="_blank" rel="noreferrer"><AtSign size={15} /> @{instagramHandle.replace(/^@/, '')}</a> : <span className="footer-muted">Instagram a configurar</span>}</div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} {businessName}</span><div><Link to="/privacidade">Privacidade</Link><Link to="/termos">Termos</Link></div><span className="footer-note">Conteúdo e contatos sujeitos à configuração do estabelecimento.</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} {businessName}</span><div><Link to="/privacidade">Privacidade</Link><Link to="/termos">Termos</Link></div></div>
     </footer>
   </div>;
 }

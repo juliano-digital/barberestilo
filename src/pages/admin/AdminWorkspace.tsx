@@ -44,7 +44,7 @@ export default function AdminWorkspace({ onLogout }: { onLogout: () => void }) {
   const confirmedCount = (bookingsQuery.data ?? []).filter((booking) => booking.status === 'confirmed').length;
 
   return <div className="admin-agenda-card">
-    <div className="admin-agenda-heading"><div><p className="eyebrow dark-eyebrow">ADMINISTRAÇÃO · DADOS DO SUPABASE</p><h2>Central Barberestilo.</h2><p>Gerencie o que aparece no site e as configurações operacionais.</p></div><button type="button" className="admin-logout-button" onClick={onLogout}><LogOut size={15} /> Sair</button></div>
+    <div className="admin-agenda-heading"><div><h2>Central Barberestilo.</h2><p>Gerencie o que aparece no site e as configurações operacionais.</p></div><button type="button" className="admin-logout-button" onClick={onLogout}><LogOut size={15} /> Sair</button></div>
     <nav className="admin-tabs" aria-label="Seções administrativas" role="tablist">
       {tabs.map(({ id, label, icon: Icon }) => <button type="button" role="tab" aria-selected={activeTab === id} className={activeTab === id ? 'active' : ''} key={id} onClick={() => { setActiveTab(id); setActionError(''); }}><Icon size={15} /> {label}</button>)}
     </nav>

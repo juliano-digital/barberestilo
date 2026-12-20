@@ -116,7 +116,7 @@ export default function AdminSettingsPanel() {
         {days.map(({ id, name }) => <div className="admin-hours-row" key={id}><strong>{name}</strong><label><input type="checkbox" checked={week[id]?.closed ?? true} onChange={(event) => updateDay(id, 'closed', event.target.checked)} /> Fechado</label><label className="admin-time-field"><span>Abertura</span><input type="text" inputMode="numeric" placeholder="09:00" value={week[id]?.open || ''} disabled={week[id]?.closed} onChange={(event) => updateDay(id, 'open', event.target.value)} /></label><label className="admin-time-field"><span>Fechamento</span><input type="text" inputMode="numeric" placeholder="18:00 ou 24:00" value={week[id]?.close || ''} disabled={week[id]?.closed} onChange={(event) => updateDay(id, 'close', event.target.value)} /></label></div>)}
       </div></section>
       {message && <div className={saveMutation.isError ? 'booking-feedback error' : 'booking-feedback'} role={saveMutation.isError ? 'alert' : 'status'}>{message}</div>}
-      <div className="admin-form-actions"><span>As regras são verificadas novamente pelo banco ao confirmar cada reserva.</span><button className="button button-gold" type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar configurações</>}</button></div>
+      <div className="admin-form-actions"><button className="button button-gold" type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar configurações</>}</button></div>
     </form>
   </div>;
 }

@@ -51,7 +51,7 @@ export const defaultSiteSections: Record<string, SiteSection> = {
     eyebrow: 'CORTE, CUIDADO E PRESENÇA', title: 'Seu estilo.', highlight: 'Sua assinatura.', subtitle: 'Um bom corte não muda quem você é. Ele revela o que já estava aí.', image_url: '/images/barber-hero.jpg', image_alt: 'Fotografia ilustrativa de atendimento em barbearia.', cta_label: 'Agendar meu horário', cta_url: '/agendar', secondary_cta_label: 'Conhecer os serviços', secondary_cta_url: '/servicos', meta_title: 'Estilo que começa com você', meta_description: 'Conheça os serviços e escolha um horário para seu próximo atendimento.',
   }),
   'home.intro': section('home.intro', 'home', 'Início — apresentação', {
-    eyebrow: 'BARBERESTILO · UM BOM COMEÇO', title: 'Detalhe por detalhe.', highlight: 'Do seu jeito.', body: 'Escolha um serviço, encontre um horário disponível e venha cuidar do visual. A agenda online mostra os serviços e profissionais ativos no catálogo.', secondary_title: 'Um corte pensado para você.', secondary_body: 'Seu estilo começa na conversa e aparece nos detalhes.', cta_label: 'Conheça a proposta', cta_url: '/sobre',
+    eyebrow: 'BARBERESTILO · UM BOM COMEÇO', title: 'Detalhe por detalhe.', highlight: 'Do seu jeito.', body: 'Escolha um serviço, encontre um horário disponível e venha cuidar do visual.', secondary_title: 'Um corte pensado para você.', secondary_body: 'Seu estilo começa na conversa e aparece nos detalhes.', cta_label: 'Conheça a proposta', cta_url: '/sobre',
   }),
   'home.services': section('home.services', 'home', 'Início — serviços em destaque', {
     eyebrow: 'O QUE VOCÊ PROCURA?', title: 'Encontre seu', highlight: 'próximo visual.', cta_label: 'Ver todos os serviços', cta_url: '/servicos',
@@ -84,13 +84,13 @@ export const defaultSiteSections: Record<string, SiteSection> = {
     eyebrow: 'NOSSA IDEIA', title: 'Um visual que', highlight: 'faz sentido para você.', subtitle: 'A Barberestilo foi pensada para unir cuidado pessoal e identidade. A história oficial, os valores e os detalhes do espaço devem ser preenchidos pelo responsável antes da publicação.', secondary_title: 'Personalidade', secondary_body: 'Seu estilo, suas escolhas.', tertiary_title: 'Atenção', tertiary_body: 'Detalhes importam.', image_url: '/images/barber-cut.jpg', image_alt: 'Fotografia ilustrativa de um corte de cabelo.',
   }),
   'about.note': section('about.note', 'about', 'Sobre — informações a confirmar', {
-    eyebrow: 'ANTES DE PUBLICAR', title: 'Uma marca pronta para receber', highlight: 'a sua história.', subtitle: 'Endereço, origem da barbearia, horários, fotos oficiais e políticas precisam ser confirmados pelo responsável. Até lá, esta página não atribui datas, credenciais ou depoimentos fictícios.', cta_label: 'Ver contato configurado', cta_url: '/contato',
+    eyebrow: 'ANTES DE PUBLICAR', title: 'Uma marca pronta para receber', highlight: 'a sua história.', cta_url: '/contato',
   }),
   'contact.hero': section('contact.hero', 'contact', 'Contato — cabeçalho', {
-    eyebrow: 'FALE COM A GENTE', title: 'Vamos conversar', highlight: 'sobre seu estilo?', subtitle: 'Use os canais que estiverem configurados pelo estabelecimento.', meta_title: 'Contato', meta_description: 'Consulte os canais de contato configurados para a Barberestilo.',
+    eyebrow: 'FALE COM A GENTE', title: 'Vamos conversar', highlight: 'sobre seu estilo?', meta_title: 'Contato', meta_description: 'Consulte os canais de contato configurados para a Barberestilo.',
   }),
   'contact.intro': section('contact.intro', 'contact', 'Contato — apresentação', {
-    eyebrow: 'CONTATO', title: 'Estamos por aqui.', subtitle: 'O formulário de mensagens será habilitado quando houver uma integração segura configurada para receber e proteger os envios.',
+    eyebrow: 'CONTATO', title: 'Estamos por aqui.',
   }),
   'contact.hours': section('contact.hours', 'contact', 'Contato — horários', {
     subtitle: 'Horários de funcionamento e localização só serão exibidos depois que forem configurados com os dados oficiais.',
@@ -148,7 +148,24 @@ export function sectionContent(
   sections: Record<string, SiteSection> | undefined,
   key: string,
 ): SiteSection {
-  return { ...(defaultSiteSections[key] || section(key, 'custom', key, {})), ...(sections?.[key] || {}) };
+  return removeRequestedSiteCopy({ ...(defaultSiteSections[key] || section(key, 'custom', key, {})), ...(sections?.[key] || {}) });
+}
+
+export function removeRequestedSiteCopy(section: SiteSection): SiteSection {
+  const cleaned = { ...section };
+  if (cleaned.section_key === 'home.intro') {
+    cleaned.body = cleaned.body.replace(/\s*A agenda online mostra os serviços e profissionais ativos no catálogo\./, '').trim();
+  }
+  if (cleaned.section_key === 'home.team') {
+    cleaned.subtitle = cleaned.subtitle.replace(/\s+no catálogo\./gi, '.');
+  }
+  if (cleaned.section_key === 'about.note') {
+    if (cleaned.subtitle === 'Endereço, origem da barbearia, horários, fotos oficiais e políticas precisam ser confirmados pelo responsável. Até lá, esta página não atribui datas, credenciais ou depoimentos fictícios.') cleaned.subtitle = '';
+    if (cleaned.cta_label === 'Ver contato configurado') cleaned.cta_label = '';
+  }
+  if (cleaned.section_key === 'contact.hero' && cleaned.subtitle === 'Use os canais que estiverem configurados pelo estabelecimento.') cleaned.subtitle = '';
+  if (cleaned.section_key === 'contact.intro' && cleaned.subtitle === 'O formulário de mensagens será habilitado quando houver uma integração segura configurada para receber e proteger os envios.') cleaned.subtitle = '';
+  return cleaned;
 }
 
 export function isSiteSectionVisible(sections: Record<string, SiteSection> | undefined, key: string) {

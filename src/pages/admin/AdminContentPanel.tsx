@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Save } from 'lucide-react';
 import { loadAdminSiteSections, saveAdminSiteSection } from '../../lib/admin';
-import type { SiteSection } from '../../lib/site-content';
+import { removeRequestedSiteCopy, type SiteSection } from '../../lib/site-content';
 import AdminImageField from '../../components/admin/AdminImageField';
 
 const pageNames: Record<string, string> = {
@@ -51,7 +51,7 @@ export default function AdminContentPanel() {
   const [selectedKey, setSelectedKey] = useState('');
   const [draft, setDraft] = useState<SiteSection | null>(null);
   const [message, setMessage] = useState('');
-  const sections = query.data || [];
+  const sections = useMemo(() => (query.data || []).map(removeRequestedSiteCopy), [query.data]);
   const pages = useMemo(() => [...new Set(sections.map((item) => item.page_key))], [sections]);
   const selected = sections.find((item) => item.section_key === selectedKey) || sections[0];
   const showField = (field: EditableField) => (fieldsBySection[draft?.section_key || ''] || []).includes(field);
@@ -85,7 +85,7 @@ export default function AdminContentPanel() {
   if (!sections.length || !draft) return <div className="admin-empty"><h3>Nenhuma seção cadastrada</h3><p>As seções iniciais são incluídas pela migration do CMS.</p></div>;
 
   return <div className="admin-panel">
-    <div className="admin-panel-intro"><div><p className="eyebrow dark-eyebrow">CMS · CONTEÚDO PERSISTIDO</p><h2>Edite os textos do site.</h2><p>Selecione uma seção para alterar os campos que aparecem nela. Textos são simples, sem HTML; imagens, botões e metadados ficam ligados à seção correspondente.</p></div><a className="admin-preview-link" href={pageRoutes[draft.page_key] || '/'} target="_blank" rel="noreferrer">Visualizar página <ExternalLink size={14} /></a></div>
+    <div className="admin-panel-intro"><div><p className="eyebrow dark-eyebrow">CMS · CONTEÚDO PERSISTIDO</p><h2>Edite os textos do site.</h2></div><a className="admin-preview-link" href={pageRoutes[draft.page_key] || '/'} target="_blank" rel="noreferrer">Visualizar página <ExternalLink size={14} /></a></div>
     <div className="admin-content-layout">
       <aside className="admin-section-list" aria-label="Seções do site">
         {pages.map((page) => <div className="admin-section-group" key={page}><h3>{pageNames[page] || page}</h3>{sections.filter((item) => item.page_key === page).map((item) => <button type="button" key={item.section_key} className={item.section_key === draft.section_key ? 'active' : ''} onClick={() => { setSelectedKey(item.section_key); setMessage(''); }}><span>{item.label}</span><i className={item.is_published ? 'published' : ''}>{item.is_published ? 'No site' : 'Oculta'}</i></button>)}</div>)}
