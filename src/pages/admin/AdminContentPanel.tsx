@@ -18,7 +18,7 @@ type EditableField = keyof SiteSection;
 const fieldsBySection: Record<string, readonly EditableField[]> = {
   'layout.header': ['eyebrow', 'subtitle', 'cta_label', 'cta_url'],
   'layout.footer': ['body'],
-  'home.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'image_alt', 'cta_label', 'cta_url', 'secondary_cta_label', 'secondary_cta_url', 'meta_title', 'meta_description'],
+  'home.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'cta_label', 'cta_url', 'secondary_cta_label', 'secondary_cta_url', 'meta_title', 'meta_description'],
   'home.intro': ['eyebrow', 'title', 'highlight', 'body', 'secondary_title', 'secondary_body', 'cta_label', 'cta_url'],
   'home.services': ['eyebrow', 'title', 'highlight', 'cta_label', 'cta_url'],
   'home.experience': ['eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'image_alt', 'cta_label', 'cta_url'],
@@ -93,6 +93,7 @@ export default function AdminContentPanel() {
       <form className="admin-content-form" onSubmit={(event) => { event.preventDefault(); void saveMutation.mutateAsync(draft); }}>
         <div className="admin-content-form-heading"><div><p className="eyebrow dark-eyebrow">{pageNames[draft.page_key] || draft.page_key}</p><h3>{draft.label}</h3><small>Chave do bloco: {draft.section_key}</small></div><label className="admin-publish-toggle"><input type="checkbox" checked={draft.is_published} onChange={(event) => update('is_published', event.target.checked)} /><span>Exibir no site</span></label></div>
         {draft.section_key === 'layout.header' && <p className="admin-field-hint">O nome e a logo da marca são alterados na aba Configurações.</p>}
+        {draft.section_key === 'home.hero' && <p className="admin-field-hint">As três imagens do carrossel inicial estão definidas nos arquivos do site e não podem ser alteradas por este painel.</p>}
         <div className="admin-form-grid">
           <label className="field-new field-full"><span>Nome da seção no painel</span><input value={draft.label} maxLength={100} onChange={(event) => update('label', event.target.value)} required /></label>
           {showField('eyebrow') && <label className="field-new field-full"><span>Texto pequeno / chamada</span><input value={draft.eyebrow} maxLength={160} onChange={(event) => update('eyebrow', event.target.value)} /></label>}
