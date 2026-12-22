@@ -20,6 +20,7 @@
   --line-light: rgba(20, 18, 14, .14);
   --display: Impact, "Arial Narrow", "Roboto Condensed", sans-serif;
   --page-gutter: clamp(24px, 5.4vw, 88px);
+  --section-inset: clamp(18px, 2.6vw, 34px);
 }
 
 * { box-sizing: border-box; }
@@ -89,6 +90,7 @@ img { max-width: 100%; display: block; }
 .gold-line { height: 1px; width: 65px; background: var(--gold); }
 
 .section-wrap { width: min(1160px, calc(100% - var(--page-gutter) - var(--page-gutter))); margin-left: auto; margin-right: auto; }
+.section-wrap:not(.booking-page-wrap):not(.admin-page-wrap) { padding-inline: var(--section-inset); }
 .intro-section { min-height: 390px; padding-top: 76px; padding-bottom: 80px; display: grid; grid-template-columns: .65fr 1fr .9fr; align-items: center; gap: 50px; background: var(--paper); color: var(--ink); }
 .intro-mark { color: #ddd8ca; font-family: var(--display); font-size: clamp(120px, 20vw, 250px); line-height: .72; letter-spacing: -.1em; transform: rotate(-8deg); }
 .intro-mark span { color: var(--gold-deep); }
@@ -186,7 +188,7 @@ img { max-width: 100%; display: block; }
 .content-title-row h2 { margin: 12px 0 0; font-size: 49px; }
 .section-ornament { color: #b88b00; }
 .service-list { padding-top: 12px; }
-.service-row { min-height: 96px; display: grid; grid-template-columns: 44px minmax(0,1fr) 110px 105px 40px; align-items: center; gap: 20px; border-bottom: 1px solid var(--line-light); }
+.service-row { min-height: 96px; padding-inline: clamp(8px, 1vw, 14px); display: grid; grid-template-columns: 44px minmax(0,1fr) 110px 105px 40px; align-items: center; gap: 20px; border-bottom: 1px solid var(--line-light); }
 .service-row-number { color: #a79f8e; font-family: var(--display); font-size: 19px; }
 .service-row h3 { margin: 0 0 4px; color: #171613; font-family: var(--display); font-size: 25px; font-weight: 500; text-transform: uppercase; }
 .service-row p { margin: 0; color: #777166; font-size: 10px; line-height: 1.6; }
@@ -229,7 +231,7 @@ img { max-width: 100%; display: block; }
 .contact-copy h2 { font-size: 52px; }
 .contact-copy > p:not(.eyebrow) { max-width: 350px; color: #777166; font-size: 11px; line-height: 1.8; }
 .contact-options { display: flex; flex-direction: column; gap: 10px; }
-.contact-option { min-height: 88px; padding: 17px; display: grid; grid-template-columns: 36px minmax(0,1fr) 20px; align-items: center; gap: 12px; border: 1px solid var(--line-light); text-decoration: none; color: var(--ink); }
+.contact-option { min-height: 88px; padding: 20px clamp(20px, 2vw, 26px); display: grid; grid-template-columns: 36px minmax(0,1fr) 20px; align-items: center; gap: 12px; border: 1px solid var(--line-light); text-decoration: none; color: var(--ink); }
 .contact-option > span { width: 36px; height: 36px; display: grid; place-items: center; background: var(--gold); }
 .contact-option div small, .contact-option div strong, .contact-option div em { display: block; }
 .contact-option div small { color: #777166; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
@@ -240,7 +242,7 @@ img { max-width: 100%; display: block; }
 .contact-empty > span { width: 39px; height: 39px; display: grid; place-items: center; background: var(--gold); }
 .contact-empty h3 { margin: 14px 0 6px; font-family: var(--display); font-size: 23px; font-weight: 500; text-transform: uppercase; }
 .contact-empty p { margin: 0; color: #716c62; font-size: 10px; line-height: 1.7; }
-.contact-hours { padding: 20px 0 50px; display: flex; gap: 12px; align-items: center; background: var(--paper); color: #716c62; }
+.contact-hours { padding-top: 20px; padding-bottom: 50px; display: flex; gap: 12px; align-items: center; background: var(--paper); color: #716c62; }
 .contact-hours-icon { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; background: #e5dfd1; color: #987400; }
 .contact-hours p { margin: 0; font-size: 10px; line-height: 1.6; }
 .legal-content { padding-top: 62px; padding-bottom: 90px; background: var(--paper); color: var(--ink); }
@@ -459,7 +461,7 @@ img { max-width: 100%; display: block; }
   .page-hero::after { width: 240px; height: 240px; border-width: 12px; right: -90px; bottom: -35%; }
   .content-section { padding-top: 55px; padding-bottom: 60px; }
   .content-title-row h2 { font-size: 42px; }
-  .service-row { min-height: auto; padding: 15px 0; grid-template-columns: 25px 1fr auto; gap: 10px; }
+  .service-row { min-height: auto; padding-block: 15px; grid-template-columns: 25px minmax(0, 1fr) auto; gap: 10px; }
   .service-row-number { font-size: 16px; }
   .service-row-duration { grid-column: 2; grid-row: 2; }
   .service-row > strong { grid-column: 3; grid-row: 1; }
