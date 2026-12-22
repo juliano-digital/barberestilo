@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout';
+import PwaExperience from './components/PwaExperience';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
@@ -17,7 +18,7 @@ function RouteLoading() {
 }
 
 export default function App() {
-  return <Suspense fallback={<RouteLoading />}><Routes>
+  return <Suspense fallback={<RouteLoading />}><PwaExperience /><Routes>
     <Route element={<SiteLayout />}>
       <Route index element={<HomePage />} />
       <Route path="servicos" element={<ServicesPage />} />

@@ -100,7 +100,7 @@ export default function AdminSettingsPanel() {
         <label className="field-new"><span>Instagram (usuário, sem @)</span><input value={form.instagram || ''} maxLength={40} onChange={(event) => update('instagram', event.target.value)} /></label>
         <label className="field-new"><span>Endereço</span><input value={form.address || ''} maxLength={240} onChange={(event) => update('address', event.target.value)} /></label>
         <label className="field-new"><span>Cidade</span><input value={form.city || ''} maxLength={100} onChange={(event) => update('city', event.target.value)} /></label>
-        <div className="field-full admin-logo-setting"><span>Logotipo do site</span><img className="admin-image-preview" src="/barber-logo.png" alt="Emblema BARBER usado no site" /><small>O emblema é exibido no cabeçalho, no rodapé e no ícone do navegador.</small></div>
+        <div className="field-full admin-logo-setting"><span>Logotipo do site</span><img className="admin-image-preview" src={`${import.meta.env.BASE_URL}barber-logo.png`} alt="Emblema BARBER usado no site" /><small>O emblema é exibido no cabeçalho, no rodapé e no ícone do navegador.</small></div>
       </div></section>
       <section className="admin-settings-section"><h3>Regras de agendamento</h3><div className="admin-form-grid">
         <label className="field-new"><span>Fuso horário (IANA)</span><input value={form.time_zone} placeholder="America/Sao_Paulo" required onChange={(event) => update('time_zone', event.target.value)} /></label>

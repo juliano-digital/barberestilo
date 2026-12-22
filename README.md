@@ -63,6 +63,10 @@ O proprietário deve fornecer e confirmar: catálogo real (nomes, descrições, 
 
 Páginas são rotas do React Router com carregamento preguiçoso. O layout é responsivo, inclui foco visível, rótulos acessíveis, estados de carregamento/erro/vazio e respeita `prefers-reduced-motion`.
 
+## PWA
+
+O projeto inclui manifest instalável, ícones derivados do logo Barberestilo, service worker com precache somente de arquivos estáticos e avisos de instalação/atualização. Veja [`docs/PWA.md`](docs/PWA.md) para configurar a Cloudflare Pages e validar Android, iOS, modo offline e atualização.
+
 ## Funcionalidades e pendências
 
 **Implementado no código:** área `/admin` com abas para agenda, CMS, serviços, profissionais e configurações; texto simples, títulos, subtítulos, imagens, CTAs, metadados SEO e publicação de seções persistidos no Supabase; upload de imagens públicas JPEG/PNG/WebP até 5 MB; catálogo editável com ativação/arquivamento; expediente e regras de reserva editáveis. Páginas públicas consultam o conteúdo publicado e preservam fallbacks durante a configuração.

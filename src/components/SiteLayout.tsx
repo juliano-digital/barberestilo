@@ -26,12 +26,13 @@ export default function SiteLayout() {
   const whatsapp = whatsappUrl(phone);
   const telephone = phoneUrl(phone);
   const instagram = instagramUrl(instagramHandle);
+  const logoUrl = `${import.meta.env.BASE_URL}barber-logo.png`;
   return <div className="site-shell">
     <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
     <div className="announcement-bar"><span>{businessName.toUpperCase()}</span><span>{header.subtitle || 'Seu próximo corte começa com uma boa escolha.'}</span></div>
     <header className="site-header">
       <Link className="brand-lockup" to="/" aria-label={`${businessName}, página inicial`} onClick={() => setMenuOpen(false)}>
-        <img className="brand-logo-image" src="/barber-logo.png" alt="Emblema BARBER da Barberestilo" />
+        <img className="brand-logo-image" src={logoUrl} alt="Emblema BARBER da Barberestilo" />
       </Link>
       <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
       <nav id="primary-navigation" className={`primary-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">
@@ -42,7 +43,7 @@ export default function SiteLayout() {
     <main id="main-content"><Outlet /></main>
     <footer className="site-footer">
       <div className="footer-top">
-        <div className="footer-brand-block"><Link className="brand-lockup footer-lockup" to="/" aria-label={`${businessName}, página inicial`}><img className="brand-logo-image" src="/barber-logo.png" alt="Emblema BARBER da Barberestilo" /></Link><p>{footer.body || 'Um espaço para cuidar do seu visual com atenção aos detalhes.'}</p></div>
+        <div className="footer-brand-block"><Link className="brand-lockup footer-lockup" to="/" aria-label={`${businessName}, página inicial`}><img className="brand-logo-image" src={logoUrl} alt="Emblema BARBER da Barberestilo" /></Link><p>{footer.body || 'Um espaço para cuidar do seu visual com atenção aos detalhes.'}</p></div>
         <div className="footer-column"><h2>Explore</h2><Link to="/servicos">Serviços</Link><Link to="/profissionais">Profissionais</Link><Link to="/sobre">A Barberestilo</Link><Link to="/contato">Contato</Link></div>
         <div className="footer-column"><h2>Agendamento</h2><Link to="/agendar">Reservar horário</Link><Link to="/admin">Área administrativa</Link>{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Falar pelo WhatsApp</a> : telephone ? <a href={telephone}>Ligar para a Barberestilo</a> : <span className="footer-muted">Telefone a configurar</span>}</div>
         <div className="footer-column footer-contact"><h2>Encontre a gente</h2>{address ? <p>{address}{city ? `, ${city}` : ''}</p> : <p>Endereço ainda não informado.</p>}{instagram ? <a href={instagram} target="_blank" rel="noreferrer"><AtSign size={15} /> @{instagramHandle.replace(/^@/, '')}</a> : <span className="footer-muted">Instagram a configurar</span>}</div>
