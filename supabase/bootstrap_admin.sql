@@ -5,7 +5,7 @@ declare
 begin
   select id into selected_user_id
   from auth.users
-  where lower(email) = lower('seu-email@exemplo.com')
+  where lower(email) = lower('barberestilo@gmail.com')
   order by created_at desc
   limit 1;
 
