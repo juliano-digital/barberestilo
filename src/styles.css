@@ -83,14 +83,6 @@ img { max-width: 100%; display: block; }
 .hero-stamp { position: absolute; right: 11%; bottom: 9%; z-index: 3; width: 126px; height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(255, 201, 40, .8); border-radius: 50%; background: rgba(18,17,14,.4); color: var(--gold); text-align: center; transform: rotate(-12deg); }
 .hero-stamp span { font-size: 8px; font-weight: 700; letter-spacing: .18em; }
 .hero-stamp strong { font-family: var(--display); font-size: 26px; font-weight: 500; letter-spacing: .04em; }
-.hero-carousel-controls { position: absolute; right: clamp(20px, 5vw, 64px); bottom: 24px; z-index: 4; display: flex; align-items: center; gap: 8px; }
-.hero-carousel-arrow { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.42); background: rgba(18,17,14,.5); color: var(--paper); cursor: pointer; transition: color .18s ease, border-color .18s ease, background .18s ease; }
-.hero-carousel-arrow:hover, .hero-carousel-arrow:focus-visible { border-color: var(--gold); background: rgba(18,17,14,.84); color: var(--gold); }
-.hero-carousel-dots { display: flex; align-items: center; gap: 5px; }
-.hero-carousel-dot { width: 24px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
-.hero-carousel-dot::before { content: ""; width: 17px; height: 3px; background: rgba(255,255,255,.48); transition: width .2s ease, background .2s ease; }
-.hero-carousel-dot.is-active::before { width: 24px; background: var(--gold); }
-.hero-carousel-dot:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .hero-slide { transform: none; transition: none; } }
 .hero-bottomline { position: absolute; left: 5.4vw; right: 5.4vw; bottom: 0; height: 40px; display: flex; align-items: center; gap: 17px; color: #8f8a7d; font-size: 8px; font-weight: 700; letter-spacing: .16em; }
 .gold-line { height: 1px; width: 65px; background: var(--gold); }
@@ -435,7 +427,6 @@ img { max-width: 100%; display: block; }
   .hero-stamp { width: 92px; height: 92px; right: 9%; bottom: 12%; }
   .hero-stamp strong { font-size: 21px; }
   .hero-stamp span { font-size: 6px; }
-  .hero-carousel-controls { right: 18px; bottom: 18px; }
   .section-wrap { width: calc(100% - 36px); }
   .intro-section { padding-top: 58px; padding-bottom: 60px; grid-template-columns: 1fr; gap: 25px; }
   .intro-mark { display: none; }
