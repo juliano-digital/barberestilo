@@ -13,10 +13,9 @@ export default function HomePage() {
   const site = useSiteSections();
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const intervalId = window.setInterval(() => {
       setActiveHeroSlide((current) => (current + 1) % heroSlides.length);
-    }, 10000);
+    }, 3000);
     return () => window.clearInterval(intervalId);
   }, []);
   const content = site.data;
