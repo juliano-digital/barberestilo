@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AtSign, Menu, X } from 'lucide-react';
+import { AtSign, House, Info, Menu, Phone, Scissors, UsersRound, X } from 'lucide-react';
 import { businessConfig, instagramUrl, phoneUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { sectionContent, useSiteSections } from '../lib/site-content';
 import SiteAction from './SiteAction';
 const navigation = [
-  { to: '/', label: 'Início', end: true }, { to: '/servicos', label: 'Serviços' },
-  { to: '/profissionais', label: 'Profissionais' }, { to: '/sobre', label: 'A Barberestilo' }, { to: '/contato', label: 'Contato' },
+  { to: '/', label: 'Início', end: true, Icon: House }, { to: '/servicos', label: 'Serviços', Icon: Scissors },
+  { to: '/profissionais', label: 'Profissionais', Icon: UsersRound }, { to: '/sobre', label: 'A Barberestilo', Icon: Info }, { to: '/contato', label: 'Contato', Icon: Phone },
 ];
 export default function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -36,7 +36,7 @@ export default function SiteLayout() {
       </Link>
       <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
       <nav id="primary-navigation" className={`primary-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">
-        {navigation.map(({ to, label, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>{label}</NavLink>)}
+        {navigation.map(({ to, label, end, Icon }) => <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><Icon className="nav-link-icon" size={19} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></NavLink>)}
       </nav>
       <SiteAction className="header-cta" to={header.cta_url || '/agendar'} fallback="/agendar">{header.cta_label || 'Agendar horário'} <span aria-hidden="true">↗</span></SiteAction>
     </header>
