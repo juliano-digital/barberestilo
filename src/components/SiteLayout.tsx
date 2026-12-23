@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AtSign, House, Info, Menu, Phone, Scissors, UsersRound, X } from 'lucide-react';
+import { AtSign, House, Info, Phone, Scissors, UsersRound } from 'lucide-react';
 import { businessConfig, instagramUrl, phoneUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -9,10 +8,9 @@ import { sectionContent, useSiteSections } from '../lib/site-content';
 import SiteAction from './SiteAction';
 const navigation = [
   { to: '/', label: 'Início', end: true, Icon: House }, { to: '/servicos', label: 'Serviços', Icon: Scissors },
-  { to: '/profissionais', label: 'Profissionais', Icon: UsersRound }, { to: '/sobre', label: 'A Barberestilo', Icon: Info }, { to: '/contato', label: 'Contato', Icon: Phone },
+  { to: '/profissionais', label: 'Profissionais', Icon: UsersRound }, { to: '/sobre', label: 'A Barberestilo', mobileLabel: 'Sobre', Icon: Info }, { to: '/contato', label: 'Contato', Icon: Phone },
 ];
 export default function SiteLayout() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const publicSettings = useQuery({ queryKey: ['business-settings'], queryFn: loadPublicSettings, enabled: isSupabaseConfigured, retry: false });
   const site = useSiteSections();
   const header = sectionContent(site.data, 'layout.header');
@@ -31,12 +29,11 @@ export default function SiteLayout() {
     <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
     <div className="announcement-bar"><span>{businessName.toUpperCase()}</span><span>{header.subtitle || 'Seu próximo corte começa com uma boa escolha.'}</span></div>
     <header className="site-header">
-      <Link className="brand-lockup" to="/" aria-label={`${businessName}, página inicial`} onClick={() => setMenuOpen(false)}>
+      <Link className="brand-lockup" to="/" aria-label={`${businessName}, página inicial`}>
         <img className="brand-logo-image" src={logoUrl} alt="Emblema BARBER da Barberestilo" />
       </Link>
-      <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
-      <nav id="primary-navigation" className={`primary-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">
-        {navigation.map(({ to, label, end, Icon }) => <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><Icon className="nav-link-icon" size={19} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></NavLink>)}
+      <nav id="primary-navigation" className="primary-navigation" aria-label="Navegação principal">
+        {navigation.map(({ to, label, mobileLabel, end, Icon }) => <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><Icon className="nav-link-icon" size={19} strokeWidth={1.9} aria-hidden="true" />{mobileLabel ? <><span className="nav-label-desktop">{label}</span><span className="nav-label-mobile">{mobileLabel}</span></> : <span>{label}</span>}</NavLink>)}
       </nav>
       <SiteAction className="header-cta" to={header.cta_url || '/agendar'} fallback="/agendar">{header.cta_label || 'Agendar horário'} <span aria-hidden="true">↗</span></SiteAction>
     </header>
