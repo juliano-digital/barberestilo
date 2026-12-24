@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout';
 import PwaExperience from './components/PwaExperience';
 
@@ -17,19 +17,35 @@ function RouteLoading() {
   return <div className="route-loading" role="status"><span className="spinner" /> Abrindo página…</div>;
 }
 
+function RouteScrollReset() {
+  const { pathname } = useLocation();
+  const previousPathname = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
-  return <Suspense fallback={<RouteLoading />}><PwaExperience /><Routes>
-    <Route element={<SiteLayout />}>
-      <Route index element={<HomePage />} />
-      <Route path="servicos" element={<ServicesPage />} />
-      <Route path="profissionais" element={<ProfessionalsPage />} />
-      <Route path="sobre" element={<AboutPage />} />
-      <Route path="contato" element={<ContactPage />} />
-      <Route path="agendar" element={<BookingPage />} />
-      <Route path="privacidade" element={<LegalPage />} />
-      <Route path="termos" element={<LegalPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Route>
-    <Route path="admin" element={<AdminPage />} />
-  </Routes></Suspense>;
+  return <>
+    <RouteScrollReset />
+    <Suspense fallback={<RouteLoading />}><PwaExperience /><Routes>
+      <Route element={<SiteLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="servicos" element={<ServicesPage />} />
+        <Route path="profissionais" element={<ProfessionalsPage />} />
+        <Route path="sobre" element={<AboutPage />} />
+        <Route path="contato" element={<ContactPage />} />
+        <Route path="agendar" element={<BookingPage />} />
+        <Route path="privacidade" element={<LegalPage />} />
+        <Route path="termos" element={<LegalPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="admin" element={<AdminPage />} />
+    </Routes></Suspense>
+  </>;
 }
