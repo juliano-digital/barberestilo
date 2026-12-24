@@ -48,7 +48,8 @@ export type BusinessHour = {
   open_minute: number | null;
   close_minute: number | null;
 };
-export type AdminSettingsPayload = Omit<AdminSettings, 'id'>;
+export type AdminSettingsPayload = Pick<AdminSettings, 'business_name' | 'time_zone' | 'booking_interval_minutes' | 'booking_horizon_days' | 'minimum_advance_minutes' | 'buffer_minutes' | 'cancellation_policy' | 'cancellation_deadline_minutes' | 'logo_url'>;
+export type AdminContactPayload = Pick<AdminSettings, 'phone' | 'address' | 'city' | 'instagram'>;
 
 const serviceColumns = 'id, name, description, duration_minutes, price_cents, active, category, benefits, image_url, sort_order';
 const barberColumns = 'id, name, title, initials, active, bio, specialties, experience_label, photo_url, sort_order';
@@ -78,7 +79,7 @@ export async function saveAdminBarber(value: AdminBarber) {
 export async function loadAdminSiteSections(): Promise<SiteSection[]> {
   const { data, error } = await requireSupabase()
     .from('site_sections')
-    .select('section_key, page_key, label, eyebrow, title, highlight, subtitle, body, secondary_title, secondary_body, tertiary_title, tertiary_body, image_url, image_alt, cta_label, cta_url, secondary_cta_label, secondary_cta_url, meta_title, meta_description, sort_order, is_published')
+    .select('section_key, page_key, label, eyebrow, title, highlight, subtitle, body, secondary_title, secondary_body, tertiary_title, tertiary_body, image_url, image_alt, cta_label, cta_url, secondary_cta_label, secondary_cta_url, meta_title, meta_description, sort_order, is_published, design, settings')
     .order('page_key').order('sort_order');
   if (error) throw error;
   return (data || []) as SiteSection[];
@@ -100,12 +101,20 @@ export async function loadAdminSettings(): Promise<{ settings: AdminSettings; ho
   return { settings: settingsResult.data as AdminSettings, hours: (hoursResult.data || []) as BusinessHour[] };
 }
 
-export async function saveAdminSettings(settings: AdminSettingsPayload, hours: BusinessHour[]) {
+export async function saveAdminSettings(settings: AdminSettingsPayload) {
   const client = requireSupabase();
   const { error: settingsError } = await client.from('agenda_settings').update(settings).eq('id', true);
   if (settingsError) throw settingsError;
-  const { error: hoursError } = await client.from('agenda_business_hours').upsert(hours, { onConflict: 'iso_weekday' });
-  if (hoursError) throw hoursError;
+}
+
+export async function saveAdminContactSettings(settings: AdminContactPayload) {
+  const { error } = await requireSupabase().from('agenda_settings').update(settings).eq('id', true);
+  if (error) throw error;
+}
+
+export async function saveAdminBusinessHours(hours: BusinessHour[]) {
+  const { error } = await requireSupabase().from('agenda_business_hours').upsert(hours, { onConflict: 'iso_weekday' });
+  if (error) throw error;
 }
 
 export async function uploadSiteImage(file: File, folder: 'content' | 'services' | 'professionals' | 'brand' = 'content') {

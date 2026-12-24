@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Check, Scissors, ShieldCheck } from 'lucide-react';
 import PageMeta from '../components/PageMeta';
 import { createBooking, loadAvailability, loadCatalog } from '../lib/agenda';
-import { sectionContent, useSiteSections } from '../lib/site-content';
+import { isSiteSectionVisible, sectionContent, siteSectionStyle, useSiteSections } from '../lib/site-content';
 import { bookingCustomerSchema, type BookingCustomerValues } from '../lib/validation';
 
 function money(cents: number) {
@@ -93,7 +93,7 @@ export default function BookingPage() {
 
   return <>
     <PageMeta title={intro.meta_title || 'Agendar horário'} description={intro.meta_description || 'Escolha serviço, profissional, data e horário para enviar uma reserva à Barberestilo.'} />
-    <section className="booking-page-intro"><div><p className="eyebrow"><span /> {intro.eyebrow}</p><h1>{intro.title}<br /><em>{intro.highlight}</em></h1><p>{intro.subtitle}</p></div><span className="booking-intro-symbol"><Scissors size={46} strokeWidth={1.1} /></span></section>
+    {isSiteSectionVisible(site.data, 'booking.hero') && <section className="booking-page-intro cms-editable" style={siteSectionStyle(intro)}><div><p className="eyebrow"><span /> {intro.eyebrow}</p><h1>{intro.title}<br /><em>{intro.highlight}</em></h1><p>{intro.subtitle}</p></div><span className="booking-intro-symbol"><Scissors size={46} strokeWidth={1.1} /></span></section>}
     <section className="booking-page-wrap section-wrap">
       <div className="booking-progress"><span className={confirmation ? 'complete' : 'current'}>{confirmation ? <Check size={14} /> : '01'}</span><b /> <span className={confirmation ? 'current' : ''}>{confirmation ? '02' : 'RESERVA'}</span>{confirmation && <small>CONFIRMADA</small>}</div>
       <div className="booking-card">

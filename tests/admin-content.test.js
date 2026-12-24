@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { safeSiteAsset, safeSiteHref } from '../src/components/SiteAction.tsx';
 import { formatMinuteInput, parseLineList, parseMinuteInput, slugify } from '../src/lib/admin.ts';
+import { siteNavigationItems, siteNavigationStyle, siteSectionStyle } from '../src/lib/site-content.ts';
 
 describe('conteúdo configurável e utilitários administrativos', () => {
   it('aceita caminhos internos e URLs web para destinos do site', () => {
@@ -28,5 +29,32 @@ describe('conteúdo configurável e utilitários administrativos', () => {
   it('gera identificadores e listas sem entradas vazias', () => {
     expect(slugify('Corte Clássico')).toBe('corte-classico');
     expect(parseLineList(' Fade\n\nBarba  \n')).toEqual(['Fade', 'Barba']);
+  });
+
+  it('converte opções visuais seguras em propriedades CSS aplicadas ao bloco', () => {
+    const style = siteSectionStyle({
+      section_key: 'home.hero', page_key: 'home', label: 'Início', eyebrow: '', title: '', highlight: '', subtitle: '',
+      body: '', secondary_title: '', secondary_body: '', tertiary_title: '', tertiary_body: '', image_url: '', image_alt: '',
+      cta_label: '', cta_url: '', secondary_cta_label: '', secondary_cta_url: '', meta_title: '', meta_description: '',
+      sort_order: 0, is_published: true, settings: {},
+      design: { backgroundColor: '#121212', textColor: '#eeeeee', bodyFontFamily: 'Georgia, serif', bodyFontSize: 15, bodyFontWeight: 700, headingFontSize: 52 },
+    });
+    expect(style).toMatchObject({ backgroundColor: '#121212', color: '#eeeeee', fontFamily: 'Georgia, serif', fontSize: '15px', fontWeight: '700' });
+    expect(style['--cms-heading-size']).toBe('52px');
+  });
+
+  it('mantém ordenação, rótulos e visibilidade por breakpoint na navegação', () => {
+    const section = {
+      section_key: 'layout.navigation', page_key: 'layout', label: 'Navegação', eyebrow: '', title: '', highlight: '', subtitle: '',
+      body: '', secondary_title: '', secondary_body: '', tertiary_title: '', tertiary_body: '', image_url: '', image_alt: '',
+      cta_label: '', cta_url: '', secondary_cta_label: '', secondary_cta_url: '', meta_title: '', meta_description: '',
+      sort_order: 0, is_published: true, settings: { items: [
+        { id: 'contact', desktopLabel: 'Contato', mobileLabel: 'Fale', href: '/contato', icon: 'Phone', showDesktop: false, showMobile: true, sortOrder: 20 },
+        { id: 'home', desktopLabel: 'Início', mobileLabel: 'Home', href: '/', icon: 'House', showDesktop: true, showMobile: false, sortOrder: 10 },
+      ] }, design: { desktop: { textColor: '#eeeeee' }, mobile: { backgroundColor: '#111111', bodyFontSize: 13 } },
+    };
+    expect(siteNavigationItems(section).map(({ id, sortOrder }) => [id, sortOrder])).toEqual([['home', 10], ['contact', 20]]);
+    expect(siteNavigationItems(section).map(({ showDesktop, showMobile }) => [showDesktop, showMobile])).toEqual([[true, false], [false, true]]);
+    expect(siteNavigationStyle(section)).toMatchObject({ '--nav-desktop-text': '#eeeeee', '--nav-mobile-background': '#111111', '--nav-mobile-body-size': '13px' });
   });
 });
