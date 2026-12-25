@@ -17,6 +17,15 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        runtimeCaching: [{
+          urlPattern: /\/(?:models\/face_landmarker\.task|mediapipe\/wasm\/vision_wasm_internal\.(?:js|wasm))$/,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'haircut-preview-assets',
+            expiration: { maxEntries: 3, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }],
       },
     }),
   ],

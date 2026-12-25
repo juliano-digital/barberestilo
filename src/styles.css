@@ -285,6 +285,52 @@ img { max-width: 100%; display: block; }
 .booking-service-description { min-height: 30px; margin-top: 5px; color: #777166; font-size: 8px; line-height: 1.5; }
 .booking-service-meta { margin-top: auto; padding-top: 7px; display: flex; justify-content: space-between; gap: 6px; color: #777166; font-size: 8px; }
 .booking-service-meta strong { color: #29251d; font-size: 9px; }
+.hair-preview-block { margin-top: 20px; padding-top: 17px; border-top: 1px solid #d8d2c5; }
+.hair-preview-heading { margin-bottom: 11px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.hair-preview-heading > div { min-width: 0; }
+.hair-preview-kicker { margin: 0 0 4px; color: #8b6e09; font-size: 8px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.hair-preview-heading > div > p:last-child { margin: 0; color: #777166; font-size: 9px; line-height: 1.5; }
+.hair-preview-note { flex: 0 0 auto; max-width: 180px; color: #777166; font-size: 8px; line-height: 1.5; text-align: right; }
+.hair-preview-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hair-preview-option { min-width: 0; padding: 8px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8d2c5; background: #f8f6f0; }
+.hair-preview-art { height: 100px; display: grid; place-items: center; overflow: hidden; background: #25221b; }
+.hair-preview-art svg { width: 100%; height: 100%; }
+.hair-preview-option-copy { min-height: 54px; }
+.hair-preview-option-copy h3 { margin: 0; color: #29251d; font-family: var(--display); font-size: 15px; font-weight: 500; line-height: 1.05; text-transform: uppercase; }
+.hair-preview-option-copy p { margin: 5px 0 0; color: #777166; font-size: 8px; line-height: 1.5; }
+.hair-preview-trigger { min-height: 34px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #8b6e09; background: transparent; color: #373126; font-size: 8px; font-weight: 800; transition: background .16s ease, color .16s ease; }
+.hair-preview-trigger:hover { background: var(--gold); color: var(--ink); }
+.hair-preview-trigger:focus-visible, .hair-preview-close:focus-visible, .hair-preview-retry:focus-visible { outline: 3px solid #9b7700; outline-offset: 3px; }
+.hair-preview-privacy { margin: 9px 0 0; color: #777166; font-size: 8px; line-height: 1.55; }
+.hair-preview-dialog { width: min(620px, calc(100vw - 28px)); max-width: 620px; max-height: min(92dvh, 820px); margin: auto; padding: 0; overflow: auto; border: 1px solid rgba(255, 201, 40, .48); background: #151411; color: var(--paper); box-shadow: 0 24px 80px rgba(0, 0, 0, .65); }
+.hair-preview-dialog::backdrop { background: rgba(8, 8, 7, .82); backdrop-filter: blur(4px); }
+.hair-preview-dialog-inner { padding: clamp(15px, 3vw, 25px); }
+.hair-preview-dialog-header { margin-bottom: 15px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.hair-preview-dialog-header h2 { margin: 4px 0 5px; color: var(--gold); font-family: var(--display); font-size: clamp(27px, 5vw, 38px); font-weight: 500; line-height: 1; text-transform: uppercase; }
+.hair-preview-dialog-header > div > p:last-child { margin: 0; color: #c3bfb5; font-size: 9px; line-height: 1.5; }
+.hair-preview-close { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--line-dark); background: transparent; color: var(--paper); }
+.hair-preview-close:hover { border-color: var(--gold); color: var(--gold); }
+.hair-preview-camera-stage { width: min(100%, 460px); max-height: 52dvh; aspect-ratio: 3 / 4; margin: 0 auto; position: relative; overflow: hidden; background: #080807; }
+.hair-preview-camera-stage video, .hair-preview-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.hair-preview-camera-stage video { display: block; }
+.hair-preview-overlay { pointer-events: none; }
+.hair-preview-camera-shade { position: absolute; inset: 0; padding: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(10, 10, 9, .78); color: #f2efe6; text-align: center; font-size: 10px; line-height: 1.6; }
+.hair-preview-camera-shade svg { flex: 0 0 auto; color: var(--gold); }
+.hair-preview-spinner { color: var(--gold); animation: spin 1.1s linear infinite; }
+.hair-preview-status { min-height: 34px; margin: 10px auto 0; display: flex; align-items: center; justify-content: center; gap: 7px; color: #d3cec3; font-size: 9px; text-align: center; }
+.hair-preview-retry { min-height: 38px; margin: 0 auto; display: flex; }
+.hair-preview-dialog-privacy { max-width: 490px; margin: 5px auto 0; color: #aaa69c; font-size: 8px; line-height: 1.6; text-align: center; }
+@media (max-width: 600px) {
+  .hair-preview-heading { flex-direction: column; gap: 4px; }
+  .hair-preview-note { max-width: none; text-align: left; }
+  .hair-preview-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hair-preview-option:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 86px minmax(0, 1fr) 96px; align-items: center; gap: 9px; }
+  .hair-preview-option:last-child .hair-preview-art { height: 76px; }
+  .hair-preview-option:last-child .hair-preview-option-copy { min-height: 0; }
+  .hair-preview-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+  .hair-preview-dialog-inner { padding: 14px; }
+  .hair-preview-camera-stage { max-height: 49dvh; }
+}
 .booking-barber-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .booking-barber-card { min-width: 190px; padding: 9px 10px; display: flex; align-items: center; gap: 9px; border: 1px solid #d8d2c5; background: #f8f6f0; color: var(--ink); text-align: left; }
 .booking-barber-card.selected { border-color: #8b6e09; background: #fff9e8; }
