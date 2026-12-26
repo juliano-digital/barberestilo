@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, LoaderCircle, X } from 'lucide-react';
+import { Camera, LoaderCircle, ShieldCheck, X } from 'lucide-react';
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import { getHairOverlayGeometry, haircutStyles, type FacePoint, type HaircutStyle } from '../lib/haircut-styles';
+import { getBanubaHairstyleEmbedUrl } from '../lib/banuba';
+
+const banubaHairstyleEmbedUrl = getBanubaHairstyleEmbedUrl(import.meta.env.VITE_BANUBA_HAIRSTYLE_EMBED_URL);
 
 type HaircutPreviewProps = {
   style: HaircutStyle;
@@ -9,6 +12,7 @@ type HaircutPreviewProps = {
 };
 
 type PreviewStatus = 'starting' | 'loading-model' | 'tracking' | 'error';
+type PreviewMode = 'consent' | 'banuba' | 'local';
 
 function getCameraError(error: unknown, phase: 'permission' | 'video' | 'model') {
   const name = error instanceof Error ? error.name : '';
@@ -135,7 +139,7 @@ export function HaircutPreviewCards({ onPreview }: { onPreview: (style: HaircutS
   return <div className="hair-preview-block">
     <div className="hair-preview-heading">
       <div>
-        <p className="hair-preview-kicker">Provador visual · opcional</p>
+        <p className="hair-preview-kicker">{banubaHairstyleEmbedUrl ? 'Provador Banuba · opcional' : 'Referência visual · opcional'}</p>
         <p>Experimente um estilo no rosto antes de escolher seu atendimento.</p>
       </div>
       <span className="hair-preview-note">Não altera o serviço, o preço ou a duração.</span>
@@ -147,12 +151,14 @@ export function HaircutPreviewCards({ onPreview }: { onPreview: (style: HaircutS
           <h3>{style.name}</h3>
           <p>{style.description}</p>
         </div>
-        <button className="hair-preview-trigger" type="button" onClick={() => onPreview(style)} aria-label={`Visualizar ${style.name} na câmera`}>
-          <Camera size={14} aria-hidden="true" /> Visualizar
+        <button className="hair-preview-trigger" type="button" onClick={() => onPreview(style)} aria-label={`Experimentar referência ${style.name} na câmera`}>
+          <Camera size={14} aria-hidden="true" /> {banubaHairstyleEmbedUrl ? 'Experimentar' : 'Prévia local'}
         </button>
       </article>)}
     </div>
-    <p className="hair-preview-privacy">A câmera só será solicitada ao tocar em “Visualizar”. A imagem é processada neste dispositivo e não é gravada.</p>
+    <p className="hair-preview-privacy">{banubaHairstyleEmbedUrl
+      ? 'A experiência Banuba só será carregada após consentimento. O catálogo é uma referência; escolha o modelo correspondente dentro do provador externo.'
+      : 'Esta é uma simulação ilustrativa processada neste dispositivo. O provador realista Banuba requer o embed oficial e os modelos licenciados; ainda não está conectado.'}</p>
   </div>;
 }
 
@@ -167,6 +173,7 @@ export default function HaircutPreview({ style, onClose }: HaircutPreviewProps) 
   const [statusMessage, setStatusMessage] = useState('Solicitando acesso à câmera…');
   const [errorMessage, setErrorMessage] = useState('');
   const [retryCount, setRetryCount] = useState(0);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>(() => banubaHairstyleEmbedUrl ? 'consent' : 'local');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -180,6 +187,7 @@ export default function HaircutPreview({ style, onClose }: HaircutPreviewProps) 
   }, []);
 
   useEffect(() => {
+    if (previewMode !== 'local') return;
     let cancelled = false;
     let stream: MediaStream | null = null;
     let localLandmarker: FaceLandmarker | null = null;
@@ -314,7 +322,7 @@ export default function HaircutPreview({ style, onClose }: HaircutPreviewProps) 
       stream?.getTracks().forEach((track) => track.stop());
       if (video && video.srcObject === stream) video.srcObject = null;
     };
-  }, [retryCount, style]);
+  }, [previewMode, retryCount, style]);
 
   return <dialog
     className="hair-preview-dialog"
@@ -327,25 +335,50 @@ export default function HaircutPreview({ style, onClose }: HaircutPreviewProps) 
     <div className="hair-preview-dialog-inner">
       <header className="hair-preview-dialog-header">
         <div>
-          <p className="hair-preview-kicker">Provador visual · simulação ilustrativa</p>
+          <p className="hair-preview-kicker">{previewMode === 'banuba' ? 'Provador Banuba' : previewMode === 'consent' ? 'Banuba · escolha de privacidade' : 'Simulação ilustrativa'}</p>
           <h2 id="hair-preview-dialog-title">{style.name}</h2>
-          <p id="hair-preview-dialog-description">O detector e o corte são executados localmente no seu navegador.</p>
+          <p id="hair-preview-dialog-description">{previewMode === 'consent'
+            ? 'A câmera não foi ativada. Ela só será disponibilizada ao provador Banuba se você concordar.'
+            : previewMode === 'banuba'
+              ? 'A câmera está disponível ao embed externo para processamento do provador.'
+              : 'O detector local e a silhueta ilustrativa são executados neste dispositivo.'}</p>
         </div>
         <button className="hair-preview-close" ref={closeButtonRef} type="button" onClick={onClose} aria-label="Fechar prévia e câmera"><X size={20} /></button>
       </header>
 
-      <div className="hair-preview-camera-stage">
-        <video ref={videoRef} autoPlay muted playsInline aria-label="Prévia ao vivo da câmera frontal" />
-        <canvas className="hair-preview-overlay" ref={canvasRef} aria-hidden="true" />
-        {status === 'starting' && <div className="hair-preview-camera-shade"><LoaderCircle className="hair-preview-spinner" size={27} aria-hidden="true" /><span>Conectando à câmera…</span></div>}
-        {status === 'error' && <div className="hair-preview-camera-shade"><Camera size={27} aria-hidden="true" /><span>{errorMessage}</span></div>}
-      </div>
-      <div className="hair-preview-status" role="status" aria-live="polite">
-        {status === 'loading-model' && <LoaderCircle className="hair-preview-spinner" size={15} aria-hidden="true" />}
-        <span>{statusMessage}</span>
-      </div>
-      {status === 'error' && <button className="button button-gold hair-preview-retry" type="button" onClick={() => setRetryCount((count) => count + 1)}>Tentar novamente <Camera size={15} /></button>}
-      <p className="hair-preview-dialog-privacy">A câmera é usada apenas nesta janela e é interrompida ao fechá-la. Nenhuma imagem ou vídeo é enviado ou gravado. Esta simulação não é adicionada à reserva; informe o estilo ao profissional.</p>
+      {previewMode === 'consent' && <div className="hair-preview-consent">
+        <ShieldCheck size={27} aria-hidden="true" />
+        <p>O provador de penteados Banuba processa a imagem da câmera na nuvem ao ser usado em um site. Ao continuar, você permite que o embed Banuba configurado acesse a câmera para gerar a prévia.</p>
+        <p>O modelo escolhido nesta lista é apenas uma referência: selecione o corte correspondente dentro do provador externo.</p>
+        <div className="hair-preview-consent-actions">
+          <button className="button button-gold" type="button" onClick={() => setPreviewMode('banuba')}>Concordo e abrir Banuba <Camera size={15} /></button>
+          <button className="button button-dark" type="button" onClick={() => setPreviewMode('local')}>Usar só a prévia local</button>
+        </div>
+      </div>}
+      {previewMode === 'banuba' && banubaHairstyleEmbedUrl && <>
+        <div className="hair-preview-banuba-stage">
+          <iframe src={banubaHairstyleEmbedUrl} title="Provador virtual de penteados Banuba" allow="camera" referrerPolicy="no-referrer" />
+        </div>
+        <button className="button button-dark hair-preview-local-fallback" type="button" onClick={() => setPreviewMode('local')}>Voltar à prévia local</button>
+      </>}
+      {previewMode === 'local' && <>
+        <div className="hair-preview-camera-stage">
+          <video ref={videoRef} autoPlay muted playsInline aria-label="Prévia ao vivo da câmera frontal" />
+          <canvas className="hair-preview-overlay" ref={canvasRef} aria-hidden="true" />
+          {status === 'starting' && <div className="hair-preview-camera-shade"><LoaderCircle className="hair-preview-spinner" size={27} aria-hidden="true" /><span>Conectando à câmera…</span></div>}
+          {status === 'error' && <div className="hair-preview-camera-shade"><Camera size={27} aria-hidden="true" /><span>{errorMessage}</span></div>}
+        </div>
+        <div className="hair-preview-status" role="status" aria-live="polite">
+          {status === 'loading-model' && <LoaderCircle className="hair-preview-spinner" size={15} aria-hidden="true" />}
+          <span>{statusMessage}</span>
+        </div>
+        {status === 'error' && <button className="button button-gold hair-preview-retry" type="button" onClick={() => setRetryCount((count) => count + 1)}>Tentar novamente <Camera size={15} /></button>}
+      </>}
+      <p className="hair-preview-dialog-privacy">{previewMode === 'local'
+        ? 'A câmera local só é usada nesta janela e para ao fechá-la. A imagem não é enviada nem gravada. Esta simulação não é adicionada à reserva; informe o estilo ao profissional.'
+        : previewMode === 'consent'
+          ? 'Ao autorizar o modo Banuba, a imagem da câmera será disponibilizada ao serviço externo para processamento. Esta experiência não adiciona automaticamente o estilo à reserva.'
+          : 'No modo Banuba, a imagem da câmera é disponibilizada ao serviço externo para processamento. Esta experiência não adiciona automaticamente o estilo à reserva.'}</p>
     </div>
   </dialog>;
 }
