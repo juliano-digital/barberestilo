@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getHairOverlayGeometry, haircutStyles } from '../src/lib/haircut-styles.ts';
+import { getBanubaHairstyleEmbedUrl } from '../src/lib/banuba.ts';
 
 describe('provador visual de cortes', () => {
   it('oferece três estilos visuais sem preço ou duração de serviço', () => {
@@ -40,5 +41,13 @@ describe('provador visual de cortes', () => {
     landmarks[33] = { x: 0.49, y: 0.37 };
     landmarks[263] = { x: 0.51, y: 0.37 };
     expect(getHairOverlayGeometry(landmarks, 640, 480)).toBeNull();
+  });
+
+  it('só aceita URL HTTPS sem credenciais para o embed oficial do provador Banuba', () => {
+    expect(getBanubaHairstyleEmbedUrl(undefined)).toBeNull();
+    expect(getBanubaHairstyleEmbedUrl('  ')).toBeNull();
+    expect(getBanubaHairstyleEmbedUrl('http://banuba.example/try-on')).toBeNull();
+    expect(getBanubaHairstyleEmbedUrl('https://user:pass@banuba.example/try-on')).toBeNull();
+    expect(getBanubaHairstyleEmbedUrl('https://try-on.banuba.example/widget')).toBe('https://try-on.banuba.example/widget');
   });
 });
