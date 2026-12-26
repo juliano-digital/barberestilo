@@ -34,6 +34,12 @@ VITE_BUSINESS_INSTAGRAM=
 
 As variáveis `VITE_*` entram no bundle público. Use somente a URL do seu projeto Barberestilo e a chave `anon`/`public`; nunca use `service_role`. Para gerar o link de WhatsApp, configure o número no formato internacional completo, por exemplo `+55` seguido do DDD e do número; um telefone configurado sem esse formato pode gerar apenas um link de ligação. A marca e os contatos também podem vir do RPC público depois que as migrations forem aplicadas. Sem dados de contato configurados, o site não cria links de WhatsApp, endereço ou perfil social.
 
+### Provador Banuba
+
+O fluxo mantém as três referências masculinas (Degradê baixo, Clássico curto e Texturizado) e a simulação local ilustrativa. A conexão Banuba só é exibida quando `VITE_BANUBA_HAIRSTYLE_EMBED_URL` contém uma URL HTTPS de embed oficial fornecida e aprovada pela Banuba. O campo é público; não inclua token, chave de API nem segredo nele. O domínio deve permitir uso em `iframe` e câmera delegada. A [página oficial do Virtual Hairstyle Try-On](https://www.banuba.com/virtual-hairstyle-try-on) descreve processamento em nuvem para a experiência web.
+
+No modo Banuba, a experiência externa só é carregada após a pessoa escolher explicitamente “Concordo e abrir Banuba”. A página informa que a câmera será disponibilizada ao serviço externo para processamento em nuvem. O site não abre a câmera nem carrega o domínio Banuba antes desse aceite. A prévia local segue como alternativa separada, executada no dispositivo. O catálogo e o estilo selecionado aqui não são enviados ao embed: a correspondência dos três cortes e os assets devem ser configurados e aprovados no SDK/serviço Banuba antes de ativar a URL. A [documentação pública do widget TINT](https://tintvto.com/docs/introduction.html) cobre acessórios e exige Merchant ID/token, portanto não é substituto do Hair AI escolhido. A documentação pública não fornece o pacote/artefato específico nem o preço da integração completa de penteados; nenhum token, modelo licenciado ou URL foi configurado neste repositório.
+
 ## Supabase selecionado e migrations
 
 O projeto Supabase Barberestilo tem a referência `qwygczhydygwjfcgihzn`. As duas migrations foram aplicadas em 18/12/2026. O arquivo `.env` local guarda a URL e a chave pública do projeto e é ignorado pelo Git; não compartilhe essa chave em commits ou capturas.
@@ -94,6 +100,6 @@ Para gerar `public/sitemap.xml`, informe o domínio oficial HTTPS; o comando fal
 SITE_URL=https://seu-dominio-oficial.example npm run seo:sitemap
 ```
 
-O arquivo `robots.txt` permite rastreamento. A hospedagem de produção deve redirecionar rotas não encontradas ao `index.html` (fallback SPA), definir as variáveis públicas do Supabase e usar o domínio real no sitemap. Nenhum site foi publicado.
+O arquivo `robots.txt` permite rastreamento. O Barberestilo está conectado ao Cloudflare Pages pelo GitHub; um push em `main` inicia o build (`npm run build`, saída `dist`) e a publicação. O ambiente precisa manter as variáveis públicas do Supabase e usar o domínio real no sitemap.
 
 Validação local desta revisão: `npm test` passou com 13 testes; `npm run build` passou com TypeScript e Vite. O Vite emitiu um aviso não bloqueante de chunk principal acima de 500 kB. O seed da migration foi conferido (27 seções com 19 valores por tupla) e `git diff --check` passou. A migration CMS não foi executada no Supabase remoto; o agendamento ponta a ponta ainda depende de serviços, profissionais e expediente reais. Não existe script de lint dedicado, e esta revisão local não substitui teste da migration no banco nem auditoria independente de RLS ou revisão jurídica.
