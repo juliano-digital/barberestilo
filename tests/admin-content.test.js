@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { safeSiteAsset, safeSiteHref } from '../src/components/SiteAction.tsx';
 import { formatMinuteInput, parseLineList, parseMinuteInput, slugify } from '../src/lib/admin.ts';
+import { instagramUrl, isValidInstagramHandle, normalizeInstagramHandle } from '../src/lib/business.ts';
 import { siteNavigationItems, siteNavigationStyle, siteSectionStyle } from '../src/lib/site-content.ts';
 
 describe('conteúdo configurável e utilitários administrativos', () => {
@@ -16,6 +17,14 @@ describe('conteúdo configurável e utilitários administrativos', () => {
     expect(safeSiteAsset('/images/logo.webp', '/fallback.webp')).toBe('/images/logo.webp');
     expect(safeSiteAsset('https://cdn.example.com/logo.webp', '/fallback.webp')).toBe('https://cdn.example.com/logo.webp');
     expect(safeSiteAsset('javascript:alert(1)', '/fallback.webp')).toBe('/fallback.webp');
+  });
+
+  it('normaliza o usuário do Instagram e só gera link para identificadores válidos', () => {
+    expect(normalizeInstagramHandle('  @barber.estilo  ')).toBe('barber.estilo');
+    expect(isValidInstagramHandle('barber.estilo')).toBe(true);
+    expect(isValidInstagramHandle('perfil com espaço')).toBe(false);
+    expect(instagramUrl('@barber.estilo')).toBe('https://www.instagram.com/barber.estilo/');
+    expect(instagramUrl('perfil com espaço')).toBeNull();
   });
 
   it('converte expediente de/para minutos e trata 24:00 como fim do dia', () => {

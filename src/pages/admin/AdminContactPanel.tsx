@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
+import { isValidInstagramHandle, normalizeInstagramHandle } from '../../lib/business';
 import { formatMinuteInput, loadAdminSettings, parseMinuteInput, saveAdminBusinessHours, saveAdminContactSettings, type AdminContactPayload, type BusinessHour } from '../../lib/admin';
 
 const days = [
@@ -54,6 +55,8 @@ export default function AdminContactPanel() {
     event.preventDefault();
     if (!form) return;
     if (form.phone && (form.phone.trim().length < 10 || form.phone.trim().length > 24)) { setMessage('Telefone deve conter entre 10 e 24 caracteres ou ficar em branco.'); return; }
+    const instagram = normalizeInstagramHandle(form.instagram || '');
+    if (instagram && !isValidInstagramHandle(instagram)) { setMessage('Informe um usuário do Instagram válido, sem espaços e com até 30 caracteres.'); return; }
     const hours: BusinessHour[] = [];
     for (const { id, name } of days) {
       const day = week[id];
@@ -68,7 +71,7 @@ export default function AdminContactPanel() {
         phone: form.phone?.trim() || null,
         address: form.address?.trim() || null,
         city: form.city?.trim() || null,
-        instagram: form.instagram?.trim().replace(/^@/, '') || null,
+        instagram: instagram || null,
       }, hours,
     });
   }
@@ -81,7 +84,7 @@ export default function AdminContactPanel() {
     <form className="admin-settings-form" onSubmit={submit}>
       <section className="admin-settings-section"><h5>Informações de contato</h5><div className="admin-form-grid">
         <label className="field-new"><span>Telefone / WhatsApp (formato internacional)</span><input type="tel" value={form.phone || ''} maxLength={24} placeholder="+55…" onChange={(event) => update('phone', event.target.value)} /></label>
-        <label className="field-new"><span>Instagram (usuário, sem @)</span><input value={form.instagram || ''} maxLength={40} onChange={(event) => update('instagram', event.target.value)} /></label>
+        <label className="field-new"><span>Instagram (usuário do perfil)</span><input value={form.instagram || ''} maxLength={31} placeholder="@perfil" onChange={(event) => update('instagram', event.target.value)} /></label>
         <label className="field-new"><span>Endereço</span><input value={form.address || ''} maxLength={240} onChange={(event) => update('address', event.target.value)} /></label>
         <label className="field-new"><span>Cidade</span><input value={form.city || ''} maxLength={100} onChange={(event) => update('city', event.target.value)} /></label>
       </div></section>

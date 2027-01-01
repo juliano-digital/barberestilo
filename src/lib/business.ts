@@ -20,8 +20,16 @@ export function phoneUrl(phone = businessConfig.phone): string | null {
   return `tel:${digits}`;
 }
 
+export function normalizeInstagramHandle(handle: string): string {
+  return handle.trim().replace(/^@/, '');
+}
+
+export function isValidInstagramHandle(handle: string): boolean {
+  return /^[a-zA-Z0-9._]{1,30}$/.test(normalizeInstagramHandle(handle));
+}
+
 export function instagramUrl(handle = businessConfig.instagram): string | null {
-  const normalized = handle.trim().replace(/^@/, '');
-  if (!/^[a-zA-Z0-9._]{1,30}$/.test(normalized)) return null;
+  const normalized = normalizeInstagramHandle(handle);
+  if (!isValidInstagramHandle(normalized)) return null;
   return `https://www.instagram.com/${normalized}/`;
 }

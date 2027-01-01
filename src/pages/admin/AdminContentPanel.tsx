@@ -47,9 +47,9 @@ const fieldsBySection: Record<string, readonly EditableField[]> = {
   'about.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'cta_label', 'cta_url', 'meta_title', 'meta_description'],
   'about.story': ['eyebrow', 'title', 'highlight', 'subtitle', 'secondary_title', 'secondary_body', 'tertiary_title', 'tertiary_body', 'image_url', 'image_alt'],
   'about.note': ['eyebrow', 'title', 'highlight', 'subtitle', 'cta_label', 'cta_url'],
-  'contact.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'meta_title', 'meta_description'],
-  'contact.intro': ['eyebrow', 'title', 'subtitle'],
-  'contact.hours': ['subtitle'],
+  'contact.hero': ['label', 'eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'meta_title', 'meta_description'],
+  'contact.intro': ['label', 'eyebrow', 'title', 'subtitle'],
+  'contact.hours': ['label', 'subtitle'],
   'booking.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'meta_title', 'meta_description'],
   'privacy.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'meta_title', 'meta_description'],
   'privacy.data': ['title', 'body'], 'privacy.access': ['title', 'body'], 'privacy.pending': ['title', 'body'],
@@ -58,12 +58,12 @@ const fieldsBySection: Record<string, readonly EditableField[]> = {
 };
 
 const fieldLabels: Partial<Record<EditableField, string>> = {
-  eyebrow: 'Texto pequeno / chamada', title: 'Título principal', highlight: 'Trecho destacado', subtitle: 'Subtítulo', body: 'Texto / descrição',
+  label: 'Nome da seção no painel', eyebrow: 'Texto pequeno / chamada', title: 'Título principal', highlight: 'Trecho destacado', subtitle: 'Subtítulo', body: 'Texto / descrição',
   secondary_title: 'Título secundário', secondary_body: 'Texto secundário', tertiary_title: 'Terceiro título / destaque', tertiary_body: 'Terceiro texto',
   image_url: 'Imagem desta seção', image_alt: 'Texto alternativo da imagem', cta_label: 'Texto do botão', cta_url: 'Destino do botão',
   secondary_cta_label: 'Texto do botão secundário', secondary_cta_url: 'Destino do botão secundário', meta_title: 'Título SEO', meta_description: 'Descrição SEO',
 };
-const maxLengths: Partial<Record<EditableField, number>> = { eyebrow: 160, title: 180, highlight: 180, subtitle: 240, body: 5000, secondary_title: 180, secondary_body: 3000, tertiary_title: 180, tertiary_body: 3000, image_alt: 240, cta_label: 80, cta_url: 500, secondary_cta_label: 80, secondary_cta_url: 500, meta_title: 70, meta_description: 180 };
+const maxLengths: Partial<Record<EditableField, number>> = { label: 100, eyebrow: 160, title: 180, highlight: 180, subtitle: 240, body: 5000, secondary_title: 180, secondary_body: 3000, tertiary_title: 180, tertiary_body: 3000, image_alt: 240, cta_label: 80, cta_url: 500, secondary_cta_label: 80, secondary_cta_url: 500, meta_title: 70, meta_description: 180 };
 
 function readRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -166,7 +166,9 @@ export default function AdminContentPanel() {
       <form className="admin-content-form" onSubmit={(event) => { event.preventDefault(); void saveMutation.mutateAsync(draft); }}>
         <div className="admin-content-form-heading"><div><p className="eyebrow dark-eyebrow">{activeGroup?.label || draft.page_key}</p><h3>{draft.label}</h3><small>Este bloco alimenta: {draft.section_key}</small></div>{hasVisibilitySwitch && <label className="admin-publish-toggle"><input type="checkbox" checked={draft.is_published} onChange={(event) => update('is_published', event.target.checked)} /><span>Exibir no site</span></label>}</div>
         {draft.section_key === 'layout.header' && <p className="admin-field-hint">Nome da marca e logo estão em Configurações. Aqui você ajusta a faixa superior e o botão de agendamento.</p>}
+        {activeGroup?.id === 'contact' && <p className="admin-field-hint">“Nome da seção no painel” altera o rótulo desta lista; os títulos exibidos na página pública ficam nos campos de conteúdo abaixo.</p>}
         <div className="admin-form-grid">
+          {showField('label') && <label className="field-new"><span>{fieldLabels.label}</span><input value={draft.label} maxLength={maxLengths.label} onChange={(event) => update('label', event.target.value)} /></label>}
           {showField('eyebrow') && <label className="field-new field-full"><span>{fieldLabels.eyebrow}</span><input value={draft.eyebrow} maxLength={maxLengths.eyebrow} onChange={(event) => update('eyebrow', event.target.value)} /></label>}
           {showField('title') && <label className="field-new"><span>{fieldLabels.title}</span><textarea rows={2} value={draft.title} maxLength={maxLengths.title} onChange={(event) => update('title', event.target.value)} /></label>}
           {showField('highlight') && <label className="field-new"><span>{fieldLabels.highlight}</span><textarea rows={2} value={draft.highlight} maxLength={maxLengths.highlight} onChange={(event) => update('highlight', event.target.value)} /></label>}
@@ -199,7 +201,7 @@ export default function AdminContentPanel() {
         <div className="admin-form-actions"><span>Campos de conteúdo e aparência são salvos nesta seção.</span><button className="button button-gold" type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar seção</>}</button></div>
       </form>
     </div>
-    {draft.section_key === 'contact.hours' && <AdminContactPanel />}
+    {activeGroup?.id === 'contact' && <AdminContactPanel />}
   </div>;
 }
 
