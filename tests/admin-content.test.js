@@ -2,9 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { safeSiteAsset, safeSiteHref } from '../src/components/SiteAction.tsx';
 import { formatMinuteInput, parseLineList, parseMinuteInput, slugify } from '../src/lib/admin.ts';
 import { facebookProfileUrl, googleMapsUrl, instagramUrl, isValidInstagramHandle, normalizeInstagramHandle } from '../src/lib/business.ts';
-import { siteNavigationItems, siteNavigationStyle, siteSectionStyle } from '../src/lib/site-content.ts';
+import { contactLabels, defaultSiteSections, siteNavigationItems, siteNavigationStyle, siteSectionStyle } from '../src/lib/site-content.ts';
 
 describe('conteúdo configurável e utilitários administrativos', () => {
+  it('não fornece rótulos padrão de Instagram/Facebook, mesmo com valores antigos no CMS', () => {
+    const labels = contactLabels({
+      ...defaultSiteSections['contact.intro'],
+      settings: { labels: { instagramTitle: 'INSTAGRAM', facebookTitle: 'FACEBOOK', instagramAction: 'Visitar perfil', facebookAction: 'Visitar página' } },
+    });
+    expect(labels).not.toHaveProperty('instagramTitle');
+    expect(labels).not.toHaveProperty('facebookTitle');
+    expect(labels).not.toHaveProperty('instagramAction');
+    expect(labels).not.toHaveProperty('facebookAction');
+  });
+
   it('aceita caminhos internos e URLs web para destinos do site', () => {
     expect(safeSiteHref('/agendar?servico=corte')).toBe('/agendar?servico=corte');
     expect(safeSiteHref('https://example.com/reservar')).toBe('https://example.com/reservar');
