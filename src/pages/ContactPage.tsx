@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, AtSign, ExternalLink, MapPin, Phone, Scissors
 import { useQuery } from '@tanstack/react-query';
 import PageMeta from '../components/PageMeta';
 import SiteAction, { safeSiteAsset } from '../components/SiteAction';
-import { facebookProfileUrl, googleMapsUrl, instagramUrl, phoneUrl, whatsappUrl } from '../lib/business';
+import { facebookProfileUrl, googleMapsUrl, instagramUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { contactLabels, isSiteSectionVisible, sectionContent, siteSectionStyle, useSiteSections } from '../lib/site-content';
@@ -18,20 +18,19 @@ export default function ContactPage() {
   const hoursContent = sectionContent(site.data, 'contact.hours');
   const labels = contactLabels(intro);
 
-  const phone = settings?.phone || '';
+  const whatsappPhone = settings?.whatsappPhone?.trim() || '';
   const street = settings?.street ?? settings?.address ?? '';
   const neighborhood = settings?.neighborhood || '';
   const city = settings?.city || '';
   const instagramName = settings?.instagramName?.trim() || '';
   const facebookName = settings?.facebookName?.trim() || '';
-  const telephone = phoneUrl(phone);
-  const whatsapp = whatsappUrl(phone);
+  const whatsapp = whatsappUrl(whatsappPhone);
   const instagram = instagramUrl(settings?.instagramUrl || '');
   const facebook = facebookProfileUrl(settings?.facebookUrl || '');
   const map = googleMapsUrl(settings?.googleMapsUrl || '');
   const locationDetails = [neighborhood, city].filter(Boolean).join(', ');
   const hasAddress = Boolean(street || locationDetails || map);
-  const hasContact = Boolean(telephone || whatsapp || (instagram && instagramName) || (facebook && facebookName) || hasAddress);
+  const hasContact = Boolean(whatsapp || (instagram && instagramName) || (facebook && facebookName) || hasAddress);
   const hours = Object.entries(settings?.openingHours || {}).sort(([a], [b]) => Number(a) - Number(b));
   const heroImage = safeSiteAsset(hero.image_url, '');
 
@@ -39,8 +38,7 @@ export default function ContactPage() {
     <PageMeta title={hero.meta_title || 'Contato'} description={hero.meta_description || 'Consulte os canais de contato configurados para a Barberestilo.'} />
     {isSiteSectionVisible(site.data, 'contact.hero') && <section className="page-hero page-hero-contact cms-editable" style={{ ...siteSectionStyle(hero), ...(heroImage ? { backgroundImage: `linear-gradient(107deg, var(--cms-background-color, #151411) 35%, color-mix(in srgb, var(--cms-background-color, #141310) 84%, transparent)), url("${heroImage}")` } : {}) }}><p className="eyebrow"><span /> {hero.eyebrow}</p><h1>{hero.title}<br /><em>{hero.highlight}</em></h1>{hero.subtitle && <p>{hero.subtitle}</p>}</section>}
     {isSiteSectionVisible(site.data, 'contact.intro') && <section className="contact-section section-wrap cms-editable" style={siteSectionStyle(intro)}><div className="contact-copy"><p className="eyebrow dark-eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2>{intro.subtitle && <p>{intro.subtitle}</p>}</div><div className="contact-options">
-      {telephone && <a className="contact-option" href={telephone}><span><Phone size={19} /></span><div><small>{whatsapp ? labels.phoneTitle : labels.phoneOnlyTitle}</small><strong>{phone}</strong><em>{labels.phoneAction}</em></div><ArrowUpRight size={17} /></a>}
-      {whatsapp && <a className="contact-option" href={whatsapp} target="_blank" rel="noreferrer"><span><Phone size={19} /></span><div><small>{labels.whatsappTitle}</small><strong>{phone}</strong><em>{labels.whatsappAction}</em></div><ArrowUpRight size={17} /></a>}
+      {whatsapp && <a className="contact-option" href={whatsapp} target="_blank" rel="noreferrer"><span><Phone size={19} /></span><div><small>{labels.whatsappTitle}</small><strong>{whatsappPhone}</strong><em>{labels.whatsappAction}</em></div><ArrowUpRight size={17} /></a>}
       {instagram && instagramName && <a className="contact-option" href={instagram} target="_blank" rel="noreferrer"><span><AtSign size={19} /></span><div><strong>{instagramName}</strong></div><ArrowUpRight size={17} /></a>}
       {facebook && facebookName && <a className="contact-option" href={facebook} target="_blank" rel="noreferrer"><span><ExternalLink size={19} /></span><div><strong>{facebookName}</strong></div><ArrowUpRight size={17} /></a>}
       {hasAddress && <>{map ? <a className="contact-option" href={map} target="_blank" rel="noreferrer"><span><MapPin size={19} /></span><div><small>{labels.addressTitle}</small><strong>{street || locationDetails || labels.addressTitle}</strong>{street && locationDetails && <em>{locationDetails}</em>}{!street && <em>{labels.addressAction}</em>}</div><ArrowUpRight size={17} /></a> : <div className="contact-option"><span><MapPin size={19} /></span><div><small>{labels.addressTitle}</small><strong>{street || locationDetails}</strong>{street && locationDetails && <em>{locationDetails}</em>}</div></div>}</>}
