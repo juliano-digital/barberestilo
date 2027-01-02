@@ -48,7 +48,7 @@ const fieldsBySection: Record<string, readonly EditableField[]> = {
   'about.story': ['eyebrow', 'title', 'highlight', 'subtitle', 'secondary_title', 'secondary_body', 'tertiary_title', 'tertiary_body', 'image_url', 'image_alt'],
   'about.note': ['eyebrow', 'title', 'highlight', 'subtitle', 'cta_label', 'cta_url'],
   'contact.hero': ['label', 'eyebrow', 'title', 'highlight', 'subtitle', 'image_url', 'meta_title', 'meta_description'],
-  'contact.intro': ['label', 'eyebrow', 'title', 'subtitle'],
+  'contact.intro': ['label', 'eyebrow', 'title', 'subtitle', 'image_url', 'image_alt'],
   'contact.hours': ['label', 'subtitle'],
   'booking.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'meta_title', 'meta_description'],
   'privacy.hero': ['eyebrow', 'title', 'highlight', 'subtitle', 'meta_title', 'meta_description'],
@@ -174,7 +174,7 @@ export default function AdminContentPanel() {
           {showField('secondary_body') && <label className="field-new"><span>{fieldLabels.secondary_body}</span><textarea rows={2} value={draft.secondary_body} maxLength={maxLengths.secondary_body} onChange={(event) => update('secondary_body', event.target.value)} /></label>}
           {showField('tertiary_title') && <label className="field-new"><span>{fieldLabels.tertiary_title}</span><textarea rows={2} value={draft.tertiary_title} maxLength={maxLengths.tertiary_title} onChange={(event) => update('tertiary_title', event.target.value)} /></label>}
           {showField('tertiary_body') && <label className="field-new"><span>{fieldLabels.tertiary_body}</span><textarea rows={2} value={draft.tertiary_body} maxLength={maxLengths.tertiary_body} onChange={(event) => update('tertiary_body', event.target.value)} /></label>}
-          {showField('image_url') && <div className="field-full"><AdminImageField label={fieldLabels.image_url || 'Imagem'} value={draft.image_url || ''} onChange={(value) => update('image_url', value)} folder="content" altText={draft.image_alt} /></div>}
+          {showField('image_url') && <div className="field-full"><AdminImageField label={draft.section_key === 'contact.intro' ? 'Imagem ou logo da apresentação' : fieldLabels.image_url || 'Imagem'} value={draft.image_url || ''} onChange={(value) => update('image_url', value)} folder="content" altText={draft.image_alt} /></div>}
           {showField('image_alt') && <label className="field-new field-full"><span>{fieldLabels.image_alt}</span><input value={draft.image_alt} maxLength={maxLengths.image_alt} onChange={(event) => update('image_alt', event.target.value)} /></label>}
           {showField('cta_label') && <label className="field-new"><span>{fieldLabels.cta_label}</span><input value={draft.cta_label} maxLength={maxLengths.cta_label} onChange={(event) => update('cta_label', event.target.value)} /></label>}
           {showField('cta_url') && <label className="field-new"><span>{fieldLabels.cta_url}</span><input value={draft.cta_url} maxLength={maxLengths.cta_url} onChange={(event) => update('cta_url', event.target.value)} placeholder="/agendar ou https://…" /></label>}

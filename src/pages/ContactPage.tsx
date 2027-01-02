@@ -33,12 +33,13 @@ export default function ContactPage() {
   const hasAddress = Boolean(street || locationDetails || map);
   const hasContact = Boolean(whatsapp || (instagram && instagramName) || (facebook && facebookName) || hasAddress);
   const hours = Object.entries(settings?.openingHours || {}).sort(([a], [b]) => Number(a) - Number(b));
+  const introImage = safeSiteAsset(intro.image_url, '');
   const heroImage = safeSiteAsset(hero.image_url, '');
 
   return <>
     <PageMeta title={hero.meta_title || 'Contato'} description={hero.meta_description || 'Consulte os canais de contato configurados para a Barberestilo.'} />
     {isSiteSectionVisible(site.data, 'contact.hero') && <section className="page-hero page-hero-contact cms-editable" style={{ ...siteSectionStyle(hero), ...(heroImage ? { backgroundImage: `linear-gradient(107deg, var(--cms-background-color, #151411) 35%, color-mix(in srgb, var(--cms-background-color, #141310) 84%, transparent)), url("${heroImage}")` } : {}) }}><p className="eyebrow"><span /> {hero.eyebrow}</p><h1>{hero.title}<br /><em>{hero.highlight}</em></h1>{hero.subtitle && <p>{hero.subtitle}</p>}</section>}
-    {isSiteSectionVisible(site.data, 'contact.intro') && <section className="contact-section section-wrap cms-editable" style={siteSectionStyle(intro)}><div className="contact-copy"><p className="eyebrow dark-eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2>{intro.subtitle && <p>{intro.subtitle}</p>}</div><div className="contact-options">
+    {isSiteSectionVisible(site.data, 'contact.intro') && <section className="contact-section section-wrap cms-editable" style={siteSectionStyle(intro)}><div className="contact-copy"><p className="eyebrow dark-eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2>{intro.subtitle && <p>{intro.subtitle}</p>}{introImage && <img className="contact-logo-image" src={introImage} alt={intro.image_alt || 'Imagem da apresentação de contato'} loading="lazy" />}</div><div className="contact-options">
       {whatsapp && <a className="contact-option" href={whatsapp} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="whatsapp" /></span><div><small>{labels.whatsappTitle}</small><strong>{whatsappPhone}</strong><em>{labels.whatsappAction}</em></div><ArrowUpRight size={17} /></a>}
       {instagram && instagramName && <a className="contact-option" href={instagram} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="instagram" /></span><div><strong>{instagramName}</strong></div><ArrowUpRight size={17} /></a>}
       {facebook && facebookName && <a className="contact-option" href={facebook} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="facebook" /></span><div><strong>{facebookName}</strong></div><ArrowUpRight size={17} /></a>}
