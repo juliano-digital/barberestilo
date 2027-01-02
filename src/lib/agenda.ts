@@ -51,7 +51,12 @@ export type PublicSettings = {
   address: string | null;
   neighborhood: string | null;
   city: string | null;
+  whatsappName: string | null;
+  whatsappUrl: string | null;
   instagram: string | null;
+  instagramName: string | null;
+  instagramUrl: string | null;
+  facebookName: string | null;
   facebookUrl: string | null;
   googleMapsUrl: string | null;
   cancellationPolicy: string | null;

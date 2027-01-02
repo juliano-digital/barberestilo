@@ -39,7 +39,12 @@ export type AdminSettings = {
   street: string | null;
   neighborhood: string | null;
   city: string | null;
+  whatsapp_name: string | null;
+  whatsapp_url: string | null;
   instagram: string | null;
+  instagram_name: string | null;
+  instagram_url: string | null;
+  facebook_name: string | null;
   facebook_url: string | null;
   google_maps_url: string | null;
   cancellation_policy: string | null;
@@ -54,7 +59,7 @@ export type BusinessHour = {
   close_minute: number | null;
 };
 export type AdminSettingsPayload = Pick<AdminSettings, 'business_name' | 'time_zone' | 'booking_interval_minutes' | 'booking_horizon_days' | 'minimum_advance_minutes' | 'buffer_minutes' | 'cancellation_policy' | 'cancellation_deadline_minutes' | 'logo_url'>;
-export type AdminContactPayload = Pick<AdminSettings, 'phone' | 'whatsapp_phone' | 'street' | 'neighborhood' | 'city' | 'instagram' | 'facebook_url' | 'google_maps_url'>;
+export type AdminContactPayload = Pick<AdminSettings, 'phone' | 'street' | 'neighborhood' | 'city' | 'whatsapp_name' | 'whatsapp_url' | 'instagram_name' | 'instagram_url' | 'facebook_name' | 'facebook_url' | 'google_maps_url'>;
 
 const serviceColumns = 'id, name, description, duration_minutes, price_cents, active, category, benefits, image_url, sort_order';
 const barberColumns = 'id, name, title, initials, active, bio, specialties, experience_label, photo_url, sort_order';
@@ -98,7 +103,7 @@ export async function saveAdminSiteSection(section: SiteSection) {
 export async function loadAdminSettings(): Promise<{ settings: AdminSettings; hours: BusinessHour[] }> {
   const client = requireSupabase();
   const [settingsResult, hoursResult] = await Promise.all([
-    client.from('agenda_settings').select('id, business_name, time_zone, booking_interval_minutes, booking_horizon_days, minimum_advance_minutes, buffer_minutes, phone, whatsapp_phone, address, street, neighborhood, city, instagram, facebook_url, google_maps_url, cancellation_policy, cancellation_deadline_minutes, logo_url, brand_tagline').eq('id', true).single(),
+    client.from('agenda_settings').select('id, business_name, time_zone, booking_interval_minutes, booking_horizon_days, minimum_advance_minutes, buffer_minutes, phone, whatsapp_phone, address, street, neighborhood, city, whatsapp_name, whatsapp_url, instagram, instagram_name, instagram_url, facebook_name, facebook_url, google_maps_url, cancellation_policy, cancellation_deadline_minutes, logo_url, brand_tagline').eq('id', true).single(),
     client.from('agenda_business_hours').select('iso_weekday, is_closed, open_minute, close_minute').order('iso_weekday'),
   ]);
   if (settingsResult.error) throw settingsResult.error;

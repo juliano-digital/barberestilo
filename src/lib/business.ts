@@ -40,6 +40,24 @@ function trustedHttpUrl(value: string, allowedHosts: Set<string>): URL | null {
   }
 }
 
+const whatsappHosts = new Set(['wa.me', 'api.whatsapp.com', 'whatsapp.com', 'www.whatsapp.com', 'chat.whatsapp.com']);
+
+export function whatsappDestinationUrl(value: string): string | null {
+  const url = trustedHttpUrl(value, whatsappHosts);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase();
+  if (host === 'wa.me') {
+    const segments = url.pathname.split('/').filter(Boolean);
+    if (segments.length !== 1 || !/^\d{10,15}$/.test(segments[0])) return null;
+  }
+  if (host === 'api.whatsapp.com') {
+    const path = url.pathname.replace(/\/$/, '');
+    if (path !== '/send' || !/^\d{10,15}$/.test(url.searchParams.get('phone') || '')) return null;
+  }
+  if (['whatsapp.com', 'www.whatsapp.com', 'chat.whatsapp.com'].includes(host) && (!url.pathname || url.pathname === '/')) return null;
+  return url.toString();
+}
+
 export function normalizeInstagramHandle(value: string): string {
   const raw = value.trim();
   if (!raw) return '';

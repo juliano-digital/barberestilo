@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adminLoginSchema, bookingCustomerSchema, bookingRequestSchema } from '../src/lib/validation.ts';
-import { phoneUrl, whatsappUrl } from '../src/lib/business.ts';
+import { phoneUrl, whatsappDestinationUrl, whatsappUrl } from '../src/lib/business.ts';
 
 describe('validações Zod do produto', () => {
   it('cria link de WhatsApp com número internacional ou DDD brasileiro', () => {
@@ -8,6 +8,14 @@ describe('validações Zod do produto', () => {
     expect(whatsappUrl('(51) 99999-1234')).toBe('https://wa.me/5551999991234');
     expect(whatsappUrl('99999-1234')).toBeNull();
     expect(phoneUrl('(51) 99999-1234')).toBe('tel:51999991234');
+  });
+
+  it('valida apenas links diretos confiáveis para WhatsApp', () => {
+    expect(whatsappDestinationUrl('https://wa.me/5511999991234')).toBe('https://wa.me/5511999991234');
+    expect(whatsappDestinationUrl('api.whatsapp.com/send?phone=5511999991234')).toBe('https://api.whatsapp.com/send?phone=5511999991234');
+    expect(whatsappDestinationUrl('https://example.com/whatsapp')).toBeNull();
+    expect(whatsappDestinationUrl('javascript:alert(1)')).toBeNull();
+    expect(whatsappDestinationUrl('https://wa.me/not-a-phone')).toBeNull();
   });
 
   it('normaliza espaços e aceita um telefone brasileiro válido com DDD', () => {
