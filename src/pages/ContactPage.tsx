@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight, AtSign, ExternalLink, MapPin, Phone, Scissors } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Scissors } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import PageMeta from '../components/PageMeta';
+import ContactBrandIcon from '../components/ContactBrandIcon';
 import SiteAction, { safeSiteAsset } from '../components/SiteAction';
 import { facebookProfileUrl, googleMapsUrl, instagramUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
@@ -38,9 +39,9 @@ export default function ContactPage() {
     <PageMeta title={hero.meta_title || 'Contato'} description={hero.meta_description || 'Consulte os canais de contato configurados para a Barberestilo.'} />
     {isSiteSectionVisible(site.data, 'contact.hero') && <section className="page-hero page-hero-contact cms-editable" style={{ ...siteSectionStyle(hero), ...(heroImage ? { backgroundImage: `linear-gradient(107deg, var(--cms-background-color, #151411) 35%, color-mix(in srgb, var(--cms-background-color, #141310) 84%, transparent)), url("${heroImage}")` } : {}) }}><p className="eyebrow"><span /> {hero.eyebrow}</p><h1>{hero.title}<br /><em>{hero.highlight}</em></h1>{hero.subtitle && <p>{hero.subtitle}</p>}</section>}
     {isSiteSectionVisible(site.data, 'contact.intro') && <section className="contact-section section-wrap cms-editable" style={siteSectionStyle(intro)}><div className="contact-copy"><p className="eyebrow dark-eyebrow">{intro.eyebrow}</p><h2>{intro.title}</h2>{intro.subtitle && <p>{intro.subtitle}</p>}</div><div className="contact-options">
-      {whatsapp && <a className="contact-option" href={whatsapp} target="_blank" rel="noreferrer"><span><Phone size={19} /></span><div><small>{labels.whatsappTitle}</small><strong>{whatsappPhone}</strong><em>{labels.whatsappAction}</em></div><ArrowUpRight size={17} /></a>}
-      {instagram && instagramName && <a className="contact-option" href={instagram} target="_blank" rel="noreferrer"><span><AtSign size={19} /></span><div><strong>{instagramName}</strong></div><ArrowUpRight size={17} /></a>}
-      {facebook && facebookName && <a className="contact-option" href={facebook} target="_blank" rel="noreferrer"><span><ExternalLink size={19} /></span><div><strong>{facebookName}</strong></div><ArrowUpRight size={17} /></a>}
+      {whatsapp && <a className="contact-option" href={whatsapp} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="whatsapp" /></span><div><small>{labels.whatsappTitle}</small><strong>{whatsappPhone}</strong><em>{labels.whatsappAction}</em></div><ArrowUpRight size={17} /></a>}
+      {instagram && instagramName && <a className="contact-option" href={instagram} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="instagram" /></span><div><strong>{instagramName}</strong></div><ArrowUpRight size={17} /></a>}
+      {facebook && facebookName && <a className="contact-option" href={facebook} target="_blank" rel="noreferrer"><span><ContactBrandIcon brand="facebook" /></span><div><strong>{facebookName}</strong></div><ArrowUpRight size={17} /></a>}
       {hasAddress && <>{map ? <a className="contact-option" href={map} target="_blank" rel="noreferrer"><span><MapPin size={19} /></span><div><small>{labels.addressTitle}</small><strong>{street || locationDetails || labels.addressTitle}</strong>{street && locationDetails && <em>{locationDetails}</em>}{!street && <em>{labels.addressAction}</em>}</div><ArrowUpRight size={17} /></a> : <div className="contact-option"><span><MapPin size={19} /></span><div><small>{labels.addressTitle}</small><strong>{street || locationDetails}</strong>{street && locationDetails && <em>{locationDetails}</em>}</div></div>}</>}
       {!hasContact && <div className="contact-empty"><span><Scissors size={22} /></span><h3>{labels.emptyTitle}</h3><p>{labels.emptyBody}</p><SiteAction className="text-link dark-link" to="/admin">{labels.emptyAction} <ArrowRight size={15} /></SiteAction></div>}
     </div></section>}
