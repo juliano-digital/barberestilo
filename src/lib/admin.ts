@@ -57,7 +57,7 @@ export type BusinessHour = {
   close_minute: number | null;
 };
 export type AdminSettingsPayload = Pick<AdminSettings, 'business_name' | 'time_zone' | 'booking_interval_minutes' | 'booking_horizon_days' | 'minimum_advance_minutes' | 'buffer_minutes' | 'cancellation_policy' | 'cancellation_deadline_minutes' | 'logo_url'>;
-export type AdminContactPayload = Pick<AdminSettings, 'phone' | 'whatsapp_phone' | 'street' | 'neighborhood' | 'city' | 'instagram_name' | 'instagram_url' | 'facebook_name' | 'facebook_url' | 'google_maps_url'>;
+export type AdminContactPayload = Pick<AdminSettings, 'whatsapp_phone' | 'street' | 'neighborhood' | 'city' | 'instagram_name' | 'instagram_url' | 'facebook_name' | 'facebook_url' | 'google_maps_url'>;
 
 const serviceColumns = 'id, name, description, duration_minutes, price_cents, active, category, benefits, image_url, sort_order';
 const barberColumns = 'id, name, title, initials, active, bio, specialties, experience_label, photo_url, sort_order';
