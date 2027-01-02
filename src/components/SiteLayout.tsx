@@ -42,7 +42,7 @@ export default function SiteLayout() {
   const city = settings?.city || '';
   const instagramHandle = settings?.instagramUrl || '';
   const instagramName = normalizeInstagramHandle(instagramHandle);
-  const whatsapp = whatsappUrl(settings?.whatsappPhone || '');
+  const whatsapp = whatsappUrl(phone);
   const telephone = phoneUrl(phone);
   const instagram = instagramUrl(instagramHandle);
   const navigation = siteNavigationItems(navigationSection).filter((item) => item.showDesktop || item.showMobile);

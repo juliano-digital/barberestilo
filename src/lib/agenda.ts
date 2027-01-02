@@ -46,7 +46,6 @@ export type PublicSettings = {
   bookingIntervalMinutes: number;
   bufferMinutes: number;
   phone: string | null;
-  whatsappPhone: string | null;
   street: string | null;
   address: string | null;
   neighborhood: string | null;
