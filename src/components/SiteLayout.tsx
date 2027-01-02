@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AtSign, CalendarDays, House, Info, MapPin, Phone, Scissors, UsersRound } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { businessConfig, instagramUrl, normalizeInstagramHandle, phoneUrl, whatsappDestinationUrl } from '../lib/business';
+import { businessConfig, instagramUrl, normalizeInstagramHandle, phoneUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { footerSettings, sectionContent, siteNavigationItems, siteNavigationStyle, siteSectionStyle, useSiteSections, type SiteNavigationItem } from '../lib/site-content';
@@ -42,7 +42,7 @@ export default function SiteLayout() {
   const city = settings?.city || '';
   const instagramHandle = settings?.instagramUrl || '';
   const instagramName = normalizeInstagramHandle(instagramHandle);
-  const whatsapp = whatsappDestinationUrl(settings?.whatsappUrl || '');
+  const whatsapp = whatsappUrl(settings?.whatsappPhone || '');
   const telephone = phoneUrl(phone);
   const instagram = instagramUrl(instagramHandle);
   const navigation = siteNavigationItems(navigationSection).filter((item) => item.showDesktop || item.showMobile);

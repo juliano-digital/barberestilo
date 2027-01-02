@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
-import { facebookProfileUrl, googleMapsUrl, instagramUrl, phoneUrl, whatsappDestinationUrl } from '../../lib/business';
+import { facebookProfileUrl, googleMapsUrl, instagramUrl, phoneUrl, whatsappUrl } from '../../lib/business';
 import { formatMinuteInput, loadAdminSettings, parseMinuteInput, saveAdminBusinessHours, saveAdminContactSettings, type AdminContactPayload, type BusinessHour } from '../../lib/admin';
 
 const days = [
@@ -31,11 +31,10 @@ export default function AdminContactPanel() {
     const settings = query.data.settings;
     setForm({
       phone: settings.phone,
+      whatsapp_phone: settings.whatsapp_phone,
       street: settings.street ?? settings.address,
       neighborhood: settings.neighborhood,
       city: settings.city,
-      whatsapp_name: settings.whatsapp_name,
-      whatsapp_url: settings.whatsapp_url,
       instagram_name: settings.instagram_name,
       instagram_url: settings.instagram_url,
       facebook_name: settings.facebook_name,
@@ -81,25 +80,23 @@ export default function AdminContactPanel() {
     if (!form) return;
     if (clean(form.phone) && !phoneUrl(form.phone || '')) { setContactMessage('Informe um telefone com DDD ou código internacional válido.'); return; }
     const contactLinks = [
-      { name: clean(form.whatsapp_name), url: clean(form.whatsapp_url), label: 'WhatsApp' },
       { name: clean(form.instagram_name), url: clean(form.instagram_url), label: 'Instagram' },
       { name: clean(form.facebook_name), url: clean(form.facebook_url), label: 'Facebook' },
     ];
     const incompleteContact = contactLinks.find(({ name, url }) => Boolean(name) !== Boolean(url));
     if (incompleteContact) { setContactMessage(`Preencha o nome e o link do ${incompleteContact.label}, ou deixe os dois campos vazios.`); return; }
-    if (clean(form.whatsapp_url) && !whatsappDestinationUrl(form.whatsapp_url || '')) { setContactMessage('Informe um link válido do WhatsApp (wa.me ou api.whatsapp.com).'); return; }
+    if (clean(form.whatsapp_phone) && !whatsappUrl(form.whatsapp_phone || '')) { setContactMessage('Informe um número de WhatsApp brasileiro com DDD ou código do Brasil (+55).'); return; }
     if (clean(form.instagram_url) && !instagramUrl(form.instagram_url || '')) { setContactMessage('Informe um @usuário ou link válido do Instagram.'); return; }
     if (clean(form.facebook_url) && !facebookProfileUrl(form.facebook_url || '')) { setContactMessage('Informe um usuário ou link válido do Facebook.'); return; }
     if (clean(form.google_maps_url) && !googleMapsUrl(form.google_maps_url || '')) { setContactMessage('Informe um link válido do Google Maps.'); return; }
-    if ([form.whatsapp_name, form.instagram_name, form.facebook_name].some((value) => (value?.trim().length || 0) > 120)) { setContactMessage('Cada nome exibido pode ter até 120 caracteres.'); return; }
+    if ([form.instagram_name, form.facebook_name].some((value) => (value?.trim().length || 0) > 120)) { setContactMessage('Cada nome exibido pode ter até 120 caracteres.'); return; }
     if ((form.street?.length || 0) > 240 || (form.neighborhood?.length || 0) > 120 || (form.city?.length || 0) > 100) { setContactMessage('Confira os limites de tamanho de rua (240), bairro (120) e cidade (100) caracteres.'); return; }
     void contactMutation.mutateAsync({
       phone: clean(form.phone),
+      whatsapp_phone: clean(form.whatsapp_phone),
       street: clean(form.street),
       neighborhood: clean(form.neighborhood),
       city: clean(form.city),
-      whatsapp_name: clean(form.whatsapp_name),
-      whatsapp_url: clean(form.whatsapp_url) ? whatsappDestinationUrl(form.whatsapp_url || '') : null,
       instagram_name: clean(form.instagram_name),
       instagram_url: clean(form.instagram_url) ? instagramUrl(form.instagram_url || '') : null,
       facebook_name: clean(form.facebook_name),
@@ -129,8 +126,7 @@ export default function AdminContactPanel() {
     <form className="admin-settings-form" onSubmit={submitContact}>
       <section className="admin-settings-section"><h5>Informações de contato</h5><div className="admin-form-grid">
         <label className="field-new"><span>Telefone para ligação</span><input type="tel" value={form.phone || ''} maxLength={24} placeholder="(51) 99999-9999" onChange={(event) => update('phone', event.target.value)} /></label>
-        <label className="field-new"><span>Nome exibido no WhatsApp</span><input type="text" value={form.whatsapp_name || ''} maxLength={120} placeholder="Nome ou identificação do WhatsApp" onChange={(event) => update('whatsapp_name', event.target.value)} /></label>
-        <label className="field-new field-full"><span>Link para abrir o WhatsApp</span><input type="url" value={form.whatsapp_url || ''} maxLength={500} placeholder="https://wa.me/5511999999999" onChange={(event) => update('whatsapp_url', event.target.value)} /></label>
+        <label className="field-new"><span>Telefone do WhatsApp</span><input type="tel" value={form.whatsapp_phone || ''} maxLength={24} placeholder="(51) 99999-9999" onChange={(event) => update('whatsapp_phone', event.target.value)} /></label>
         <label className="field-new"><span>Nome exibido no Instagram</span><input type="text" value={form.instagram_name || ''} maxLength={120} placeholder="@perfil ou nome da página" onChange={(event) => update('instagram_name', event.target.value)} /></label>
         <label className="field-new"><span>Link para abrir o Instagram</span><input type="url" value={form.instagram_url || ''} maxLength={500} placeholder="https://instagram.com/perfil" onChange={(event) => update('instagram_url', event.target.value)} /></label>
         <label className="field-new"><span>Nome exibido no Facebook</span><input type="text" value={form.facebook_name || ''} maxLength={120} placeholder="Nome da página do Facebook" onChange={(event) => update('facebook_name', event.target.value)} /></label>
