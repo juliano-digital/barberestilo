@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AtSign, CalendarDays, House, Info, MapPin, Phone, Scissors, UsersRound } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { businessConfig, instagramUrl, phoneUrl, whatsappUrl } from '../lib/business';
+import { businessConfig, instagramUrl, normalizeInstagramHandle, phoneUrl, whatsappUrl } from '../lib/business';
 import { loadPublicSettings } from '../lib/agenda';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { footerSettings, sectionContent, siteNavigationItems, siteNavigationStyle, siteSectionStyle, useSiteSections, type SiteNavigationItem } from '../lib/site-content';
@@ -38,10 +38,12 @@ export default function SiteLayout() {
   const settings = publicSettings.data;
   const businessName = settings?.businessName || header.title || businessConfig.name;
   const phone = settings?.phone || businessConfig.phone;
-  const address = settings?.address || businessConfig.address;
+  const whatsappPhone = settings?.whatsappPhone === undefined ? phone : settings.whatsappPhone || '';
+  const address = settings?.street ?? settings?.address ?? businessConfig.address;
   const city = settings?.city || businessConfig.city;
   const instagramHandle = settings?.instagram || businessConfig.instagram;
-  const whatsapp = whatsappUrl(phone);
+  const instagramName = normalizeInstagramHandle(instagramHandle);
+  const whatsapp = whatsappUrl(whatsappPhone);
   const telephone = phoneUrl(phone);
   const instagram = instagramUrl(instagramHandle);
   const navigation = siteNavigationItems(navigationSection).filter((item) => item.showDesktop || item.showMobile);
@@ -65,7 +67,7 @@ export default function SiteLayout() {
       <div className="footer-top">
         <div className="footer-brand-block"><Link className="brand-lockup footer-lockup" to="/" aria-label={`${businessName}, página inicial`}><img className="brand-logo-image" src={logoUrl} alt={`Logo de ${businessName}`} /></Link><p>{footerSection.body || 'Um espaço para cuidar do seu visual com atenção aos detalhes.'}</p></div>
         {footer.columns.map((column) => <div className="footer-column" key={column.id}><h2>{column.heading}</h2>{column.links.map((item, index) => <FooterLink key={`${column.id}-${index}`} href={item.href}>{item.label}</FooterLink>)}</div>)}
-        <div className="footer-column footer-contact"><h2>{footer.contactHeading}</h2>{address ? <p>{address}{city ? `, ${city}` : ''}</p> : <p>{footer.missingAddress}</p>}{instagram ? <a href={instagram} target="_blank" rel="noreferrer"><AtSign size={15} /> @{instagramHandle.replace(/^@/, '')}</a> : <span className="footer-muted">{footer.instagramFallback}</span>}{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer"><Phone size={14} /> {footer.whatsappLabel}</a> : telephone ? <a href={telephone}><Phone size={14} /> {footer.phoneLabel}</a> : <span className="footer-muted">{footer.missingPhone}</span>}</div>
+        <div className="footer-column footer-contact"><h2>{footer.contactHeading}</h2>{address ? <p>{address}{city ? `, ${city}` : ''}</p> : <p>{footer.missingAddress}</p>}{instagram ? <a href={instagram} target="_blank" rel="noreferrer"><AtSign size={15} /> @{instagramName}</a> : <span className="footer-muted">{footer.instagramFallback}</span>}{whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer"><Phone size={14} /> {footer.whatsappLabel}</a> : telephone ? <a href={telephone}><Phone size={14} /> {footer.phoneLabel}</a> : <span className="footer-muted">{footer.missingPhone}</span>}</div>
       </div>
       <div className="footer-bottom"><span>{copyright}</span><div><Link to="/privacidade">{footer.privacyLabel}</Link><Link to="/termos">{footer.termsLabel}</Link></div></div>
     </footer>

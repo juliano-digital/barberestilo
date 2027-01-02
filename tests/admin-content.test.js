@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { safeSiteAsset, safeSiteHref } from '../src/components/SiteAction.tsx';
 import { formatMinuteInput, parseLineList, parseMinuteInput, slugify } from '../src/lib/admin.ts';
-import { instagramUrl, isValidInstagramHandle, normalizeInstagramHandle } from '../src/lib/business.ts';
+import { facebookProfileUrl, googleMapsUrl, instagramUrl, isValidInstagramHandle, normalizeInstagramHandle } from '../src/lib/business.ts';
 import { siteNavigationItems, siteNavigationStyle, siteSectionStyle } from '../src/lib/site-content.ts';
 
 describe('conteúdo configurável e utilitários administrativos', () => {
@@ -24,7 +24,19 @@ describe('conteúdo configurável e utilitários administrativos', () => {
     expect(isValidInstagramHandle('barber.estilo')).toBe(true);
     expect(isValidInstagramHandle('perfil com espaço')).toBe(false);
     expect(instagramUrl('@barber.estilo')).toBe('https://www.instagram.com/barber.estilo/');
+    expect(instagramUrl('https://instagram.com/barber.estilo/')).toBe('https://www.instagram.com/barber.estilo/');
+    expect(instagramUrl('https://instagram.com.evil/barber.estilo')).toBeNull();
     expect(instagramUrl('perfil com espaço')).toBeNull();
+  });
+
+  it('aceita páginas do Facebook e links do Google Maps apenas nos domínios válidos', () => {
+    expect(facebookProfileUrl('barberestilo')).toBe('https://www.facebook.com/barberestilo/');
+    expect(facebookProfileUrl('https://m.facebook.com/barberestilo')).toBe('https://www.facebook.com/barberestilo');
+    expect(facebookProfileUrl('https://facebook.com.evil/barberestilo')).toBeNull();
+    expect(googleMapsUrl('https://maps.app.goo.gl/abc123')).toBe('https://maps.app.goo.gl/abc123');
+    expect(googleMapsUrl('https://www.google.com/maps/place/Barberestilo')).toBe('https://www.google.com/maps/place/Barberestilo');
+    expect(googleMapsUrl('https://www.google.com/search?q=barbearia')).toBeNull();
+    expect(googleMapsUrl('https://maps-google.evil/abc')).toBeNull();
   });
 
   it('converte expediente de/para minutos e trata 24:00 como fim do dia', () => {

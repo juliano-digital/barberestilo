@@ -46,9 +46,14 @@ export type PublicSettings = {
   bookingIntervalMinutes: number;
   bufferMinutes: number;
   phone: string | null;
+  whatsappPhone: string | null;
+  street: string | null;
   address: string | null;
+  neighborhood: string | null;
   city: string | null;
   instagram: string | null;
+  facebookUrl: string | null;
+  googleMapsUrl: string | null;
   cancellationPolicy: string | null;
   logoUrl: string | null;
   brandTagline: string;

@@ -3,9 +3,10 @@ import { adminLoginSchema, bookingCustomerSchema, bookingRequestSchema } from '.
 import { phoneUrl, whatsappUrl } from '../src/lib/business.ts';
 
 describe('validações Zod do produto', () => {
-  it('só cria link de WhatsApp com número brasileiro internacional completo', () => {
+  it('cria link de WhatsApp com número internacional ou DDD brasileiro', () => {
     expect(whatsappUrl('+55 (51) 99999-1234')).toBe('https://wa.me/5551999991234');
-    expect(whatsappUrl('(51) 99999-1234')).toBeNull();
+    expect(whatsappUrl('(51) 99999-1234')).toBe('https://wa.me/5551999991234');
+    expect(whatsappUrl('99999-1234')).toBeNull();
     expect(phoneUrl('(51) 99999-1234')).toBe('tel:51999991234');
   });
 

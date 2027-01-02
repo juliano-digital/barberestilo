@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
-import { isValidInstagramHandle, normalizeInstagramHandle } from '../../lib/business';
+import { facebookProfileUrl, googleMapsUrl, instagramUrl, isValidInstagramHandle, phoneUrl, whatsappUrl } from '../../lib/business';
 import { formatMinuteInput, loadAdminSettings, parseMinuteInput, saveAdminBusinessHours, saveAdminContactSettings, type AdminContactPayload, type BusinessHour } from '../../lib/admin';
 
 const days = [
@@ -15,84 +15,123 @@ function initialDays(hours: BusinessHour[] = []): Record<number, DayDraft> {
     return [id, row ? { closed: row.is_closed, open: formatMinuteInput(row.open_minute), close: formatMinuteInput(row.close_minute) } : { closed: true, open: '', close: '' }];
   }));
 }
+function clean(value: string | null | undefined): string | null {
+  return value?.trim() || null;
+}
 
 export default function AdminContactPanel() {
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['admin-settings'], queryFn: loadAdminSettings, retry: false });
   const [form, setForm] = useState<AdminContactPayload | null>(null);
   const [week, setWeek] = useState<Record<number, DayDraft>>(initialDays());
-  const [message, setMessage] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [hoursMessage, setHoursMessage] = useState('');
   useEffect(() => {
     if (!query.data) return;
-    setForm({ phone: query.data.settings.phone, address: query.data.settings.address, city: query.data.settings.city, instagram: query.data.settings.instagram });
+    const settings = query.data.settings;
+    setForm({
+      phone: settings.phone,
+      whatsapp_phone: settings.whatsapp_phone,
+      street: settings.street ?? settings.address,
+      neighborhood: settings.neighborhood,
+      city: settings.city,
+      instagram: settings.instagram,
+      facebook_url: settings.facebook_url,
+      google_maps_url: settings.google_maps_url,
+    });
     setWeek(initialDays(query.data.hours));
   }, [query.data]);
-  const saveMutation = useMutation({
-    mutationFn: async ({ contact, hours }: { contact: AdminContactPayload; hours: BusinessHour[] }) => {
-      await saveAdminContactSettings(contact);
-      await saveAdminBusinessHours(hours);
-    },
+
+  const contactMutation = useMutation({
+    mutationFn: saveAdminContactSettings,
     onSuccess: async () => {
-      setMessage('Contato e expediente salvos. Os canais e horários foram atualizados no site.');
+      setContactMessage('Contato salvo. Os cartões públicos foram atualizados.');
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['admin-settings'] }),
         queryClient.invalidateQueries({ queryKey: ['business-settings'] }),
         queryClient.invalidateQueries({ queryKey: ['catalog'] }),
       ]);
     },
-    onError: (error: unknown) => setMessage(error instanceof Error ? error.message : 'Não foi possível salvar contato e expediente.'),
+    onError: (error: unknown) => setContactMessage(error instanceof Error ? error.message : 'Não foi possível salvar os dados de contato.'),
+  });
+  const hoursMutation = useMutation({
+    mutationFn: saveAdminBusinessHours,
+    onSuccess: async () => {
+      setHoursMessage('Expediente salvo e atualizado no site.');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['business-settings'] }),
+        queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+      ]);
+    },
+    onError: (error: unknown) => setHoursMessage(error instanceof Error ? error.message : 'Não foi possível salvar o expediente.'),
   });
 
   function update<K extends keyof AdminContactPayload>(key: K, value: AdminContactPayload[K]) {
     setForm((current) => current ? { ...current, [key]: value } : current);
-    setMessage('');
+    setContactMessage('');
   }
   function updateDay(id: number, key: keyof DayDraft, value: string | boolean) {
     setWeek((current) => ({ ...current, [id]: { ...current[id], [key]: value } }));
-    setMessage('');
+    setHoursMessage('');
   }
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submitContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form) return;
-    if (form.phone && (form.phone.trim().length < 10 || form.phone.trim().length > 24)) { setMessage('Telefone deve conter entre 10 e 24 caracteres ou ficar em branco.'); return; }
-    const instagram = normalizeInstagramHandle(form.instagram || '');
-    if (instagram && !isValidInstagramHandle(instagram)) { setMessage('Informe um usuário do Instagram válido, sem espaços e com até 30 caracteres.'); return; }
+    if (clean(form.phone) && !phoneUrl(form.phone || '')) { setContactMessage('Informe um telefone com DDD ou código internacional válido.'); return; }
+    if (clean(form.whatsapp_phone) && !whatsappUrl(form.whatsapp_phone || '')) { setContactMessage('Informe um número de WhatsApp com DDD brasileiro ou código +55.'); return; }
+    if (clean(form.instagram) && (!instagramUrl(form.instagram || '') || !isValidInstagramHandle(form.instagram || ''))) { setContactMessage('Informe um @usuário ou link válido do Instagram.'); return; }
+    if (clean(form.facebook_url) && !facebookProfileUrl(form.facebook_url || '')) { setContactMessage('Informe um usuário ou link válido do Facebook.'); return; }
+    if (clean(form.google_maps_url) && !googleMapsUrl(form.google_maps_url || '')) { setContactMessage('Informe um link válido do Google Maps.'); return; }
+    if ((form.street?.length || 0) > 240 || (form.neighborhood?.length || 0) > 120 || (form.city?.length || 0) > 100) { setContactMessage('Confira os limites de tamanho de rua (240), bairro (120) e cidade (100) caracteres.'); return; }
+    void contactMutation.mutateAsync({
+      phone: clean(form.phone),
+      whatsapp_phone: clean(form.whatsapp_phone),
+      street: clean(form.street),
+      neighborhood: clean(form.neighborhood),
+      city: clean(form.city),
+      instagram: clean(form.instagram),
+      facebook_url: clean(form.facebook_url) ? facebookProfileUrl(form.facebook_url || '') : null,
+      google_maps_url: clean(form.google_maps_url) ? googleMapsUrl(form.google_maps_url || '') : null,
+    });
+  }
+  function submitHours(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const hours: BusinessHour[] = [];
     for (const { id, name } of days) {
       const day = week[id];
       if (day.closed) { hours.push({ iso_weekday: id, is_closed: true, open_minute: null, close_minute: null }); continue; }
       const open = parseMinuteInput(day.open);
       const close = parseMinuteInput(day.close);
-      if (open === null || close === null || open >= close || open > 1439) { setMessage(`Informe horários válidos para ${name}. Use HH:MM; o fechamento pode ser 24:00.`); return; }
+      if (open === null || close === null || open >= close || open > 1439) { setHoursMessage(`Informe horários válidos para ${name}. Use HH:MM; o fechamento pode ser 24:00.`); return; }
       hours.push({ iso_weekday: id, is_closed: false, open_minute: open, close_minute: close });
     }
-    void saveMutation.mutateAsync({
-      contact: {
-        phone: form.phone?.trim() || null,
-        address: form.address?.trim() || null,
-        city: form.city?.trim() || null,
-        instagram: instagram || null,
-      }, hours,
-    });
+    void hoursMutation.mutateAsync(hours);
   }
 
   if (query.isError) return <section className="admin-inline-error" role="alert"><strong>Dados de contato indisponíveis.</strong><p>Confirme se as migrations de configurações e do CMS foram executadas no Supabase.</p></section>;
   if (query.isPending || !form) return <section className="booking-state compact" role="status"><span className="spinner" /> Carregando contato e expediente…</section>;
 
   return <section className="admin-contact-card">
-    <div className="admin-contact-heading"><div><p className="eyebrow dark-eyebrow">PÁGINA CONTATO · DADOS REAIS DO NEGÓCIO</p><h4>Canais, endereço e horários</h4><p>Esses dados também alimentam os links de contato no footer e a disponibilidade da agenda.</p></div></div>
-    <form className="admin-settings-form" onSubmit={submit}>
+    <div className="admin-contact-heading"><div><p className="eyebrow dark-eyebrow">PÁGINA CONTATO · DADOS REAIS DO NEGÓCIO</p><h4>Canais, endereço e horários</h4><p>Contato e expediente têm salvamentos independentes; os dados do contato alimentam os cartões públicos.</p></div></div>
+    <form className="admin-settings-form" onSubmit={submitContact}>
       <section className="admin-settings-section"><h5>Informações de contato</h5><div className="admin-form-grid">
-        <label className="field-new"><span>Telefone / WhatsApp (formato internacional)</span><input type="tel" value={form.phone || ''} maxLength={24} placeholder="+55…" onChange={(event) => update('phone', event.target.value)} /></label>
-        <label className="field-new"><span>Instagram (usuário do perfil)</span><input value={form.instagram || ''} maxLength={31} placeholder="@perfil" onChange={(event) => update('instagram', event.target.value)} /></label>
-        <label className="field-new"><span>Endereço</span><input value={form.address || ''} maxLength={240} onChange={(event) => update('address', event.target.value)} /></label>
+        <label className="field-new"><span>Telefone para ligação</span><input type="tel" value={form.phone || ''} maxLength={24} placeholder="(51) 99999-9999" onChange={(event) => update('phone', event.target.value)} /></label>
+        <label className="field-new"><span>Telefone do WhatsApp</span><input type="tel" value={form.whatsapp_phone || ''} maxLength={24} placeholder="(51) 99999-9999" onChange={(event) => update('whatsapp_phone', event.target.value)} /></label>
+        <label className="field-new"><span>Instagram (@usuário ou link)</span><input type="text" value={form.instagram || ''} maxLength={500} placeholder="@perfil ou https://instagram.com/perfil" onChange={(event) => update('instagram', event.target.value)} /></label>
+        <label className="field-new"><span>Facebook (usuário ou link)</span><input type="text" value={form.facebook_url || ''} maxLength={500} placeholder="usuário ou https://facebook.com/pagina" onChange={(event) => update('facebook_url', event.target.value)} /></label>
+        <label className="field-new"><span>Rua e número</span><input value={form.street || ''} maxLength={240} placeholder="Rua e número" onChange={(event) => update('street', event.target.value)} /></label>
+        <label className="field-new"><span>Bairro</span><input value={form.neighborhood || ''} maxLength={120} onChange={(event) => update('neighborhood', event.target.value)} /></label>
         <label className="field-new"><span>Cidade</span><input value={form.city || ''} maxLength={100} onChange={(event) => update('city', event.target.value)} /></label>
+        <label className="field-new field-full"><span>Link do Google Maps</span><input type="url" value={form.google_maps_url || ''} maxLength={500} placeholder="https://maps.app.goo.gl/..." onChange={(event) => update('google_maps_url', event.target.value)} /></label>
       </div></section>
+      {contactMessage && <div className={contactMutation.isError ? 'booking-feedback error' : 'booking-feedback'} role={contactMutation.isError ? 'alert' : 'status'}>{contactMessage}</div>}
+      <div className="admin-form-actions"><span>Campos vazios permanecem sem informação pública.</span><button className="button button-gold" type="submit" disabled={contactMutation.isPending}>{contactMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar contato</>}</button></div>
+    </form>
+    <form className="admin-settings-form" onSubmit={submitHours}>
       <section className="admin-settings-section"><h5>Expediente semanal</h5><p>O horário aparece na página Contato e determina quando cada profissional pode receber reservas.</p><div className="admin-hours-table">
         {days.map(({ id, name }) => <div className="admin-hours-row" key={id}><strong>{name}</strong><label><input type="checkbox" checked={week[id]?.closed ?? true} onChange={(event) => updateDay(id, 'closed', event.target.checked)} /> Fechado</label><label className="admin-time-field"><span>Abertura</span><input type="text" inputMode="numeric" placeholder="09:00" value={week[id]?.open || ''} disabled={week[id]?.closed} onChange={(event) => updateDay(id, 'open', event.target.value)} /></label><label className="admin-time-field"><span>Fechamento</span><input type="text" inputMode="numeric" placeholder="18:00 ou 24:00" value={week[id]?.close || ''} disabled={week[id]?.closed} onChange={(event) => updateDay(id, 'close', event.target.value)} /></label></div>)}
       </div></section>
-      {message && <div className={saveMutation.isError ? 'booking-feedback error' : 'booking-feedback'} role={saveMutation.isError ? 'alert' : 'status'}>{message}</div>}
-      <div className="admin-form-actions"><span>Edite apenas informações confirmadas do estabelecimento.</span><button className="button button-gold" type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar contato e horários</>}</button></div>
+      {hoursMessage && <div className={hoursMutation.isError ? 'booking-feedback error' : 'booking-feedback'} role={hoursMutation.isError ? 'alert' : 'status'}>{hoursMessage}</div>}
+      <div className="admin-form-actions"><span>Altere apenas os horários confirmados do estabelecimento.</span><button className="button button-gold" type="submit" disabled={hoursMutation.isPending}>{hoursMutation.isPending ? 'Salvando…' : <><Save size={15} /> Salvar expediente</>}</button></div>
     </form>
   </section>;
 }

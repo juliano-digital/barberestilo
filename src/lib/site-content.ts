@@ -100,7 +100,8 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
 export const DEFAULT_CONTACT_LABELS = {
   phoneTitle: 'TELEFONE', phoneOnlyTitle: 'LIGUE PARA NÓS', phoneAction: 'Fazer uma ligação',
   whatsappTitle: 'WHATSAPP', whatsappAction: 'Iniciar conversa', instagramTitle: 'INSTAGRAM',
-  instagramAction: 'Visitar perfil', addressTitle: 'ENDEREÇO', cityFallback: 'Cidade a confirmar',
+  instagramAction: 'Visitar perfil', facebookTitle: 'FACEBOOK', facebookAction: 'Visitar página',
+  addressTitle: 'ENDEREÇO', addressAction: 'Ver no mapa', cityFallback: 'Cidade a confirmar',
   emptyTitle: 'Informações de contato pendentes',
   emptyBody: 'Telefone/WhatsApp, endereço e perfil social ainda precisam ser informados nas configurações administrativas.',
   emptyAction: 'Área administrativa',
